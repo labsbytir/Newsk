@@ -8,10 +8,16 @@ package:
 
 environment:
   contents:
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    repositories:
+      - https://packages.wolfi.dev/os
     packages:
       - build-base
       - go
       - ca-certificates-bundle
+      - busybox
+      - wget
 
 pipeline:
   - uses: go/build
@@ -22,15 +28,9 @@ pipeline:
 
   - runs: |
       mkdir -p ${{targets.contextdir}}/usr/bin
-      # Fetch Lightpanda headless browser binary (placeholder URL; pin version in production)
-      wget -q https://github.com/lightpanda-io/browser/releases/latest/download/lightpanda-x86_64-linux -O ${{targets.contextdir}}/usr/bin/lightpanda || true
-      chmod +x ${{targets.contextdir}}/usr/bin/lightpanda 2>/dev/null || true
+      # Pinned Lightpanda release; bump alongside package.version (see update-packages.yml)
+      # Asset arch matches melange arch names (x86_64, aarch64).
+      wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
+      chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
 
   - uses: strip
-
-subpackages:
-  - name: gonewsk
-    pipeline:
-      - runs: |
-          mkdir -p ${{targets.contextdir}}/usr/bin
-          install -m 0755 gonewsk ${{targets.contextdir}}/usr/bin/gonewsk

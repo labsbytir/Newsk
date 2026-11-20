@@ -19,6 +19,12 @@ If `PROXY_USERNAME`/`PROXY_PASSWORD` are unset (still `USERNAME`/`PASSWORD`), pr
 LIGHTPANDA_CDP=ws://127.0.0.1:9222 SOURCES_CSV=sources.csv ./gonewsk
 ```
 
+Multi-container: Lightpanda advertises its own CDP URL, so when the
+scraper runs in a different container you must start Lightpanda with
+`--advertise-host <name-reachable-from-scraper>` (e.g. `--host 0.0.0.0
+--advertise-host lp --port 9222`) or the scraper follows the advertised
+`ws://127.0.0.1:9222/` and fails to connect.
+
 ## Build image
 
 ```sh
