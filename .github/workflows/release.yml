@@ -22,17 +22,6 @@ jobs:
           VERSION=${{ github.event.inputs.version || github.ref_name }}
           go build -ldflags "-s -w -X main.version=$VERSION" -o gonewsk-linux-amd64 .
           tar czf gonewsk-linux-amd64.tar.gz gonewsk-linux-amd64
-      - name: Install melange and apko
-        run: |
-          go install chainguard.dev/melange@latest
-          go install chainguard.dev/apko@latest
-          echo "$HOME/go/bin" >> $GITHUB_PATH
-      - name: Build Wolfi image
-        run: |
-          melange keygen
-          melange build melange.yaml --runner docker --arch x86_64,aarch64 --signing-key melange.rsa
-          apko build apko.yaml gonewsk:${{ github.event.inputs.version || github.ref_name }} gonewsk-image.tar \
-            --repository-append packages --keyring-append melange.rsa.pub --arch x86_64,aarch64
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
@@ -40,18 +29,15 @@ jobs:
           files: |
             gonewsk-linux-amd64
             gonewsk-linux-amd64.tar.gz
-            gonewsk-image.tar
           generate_release_notes: true
           body: |
-            ## Install binary
-            curl -L https://github.com/labsbytir/GoNewsk/releases/latest/download/gonewsk-linux-amd64 -o gonewsk
+            ## Install binary (repo is private: pass a token, e.g. `gh auth token`)
+            curl -L -H "Authorization: Bearer $(gh auth token)" https://github.com/labsbytir/GoNewsk/releases/latest/download/gonewsk-linux-amd64 -o gonewsk
             chmod +x gonewsk
-            # specific version:
-            curl -L https://github.com/labsbytir/GoNewsk/releases/download/${{ github.event.inputs.version || github.ref_name }}/gonewsk-linux-amd64 -o gonewsk
 
-            ## Install image
-            curl -L https://github.com/labsbytir/GoNewsk/releases/latest/download/gonewsk-image.tar -o gonewsk-image.tar
-            podman load -i gonewsk-image.tar
+            ## Wolfi image
+            Built locally with melange+apko (CI runners can't run melange builds);
+            attached manually as gonewsk-image.tar. See README for the build commands.
 
             ## Packages in this release
             - Lightpanda: see pinned version in melange.yaml
