@@ -86,8 +86,9 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 
 ## Flavors (two — same Newsk core)
 
-- **Lite** (`os/lite.yaml`): headless scraper + MiniLM embeddings + pglite. For Pi/servers.
-- **Full** (`os/full.yaml`): Openbox desktop + EmDash + Harper + scraper + embeddings.
+- **Lite**: headless scraper + MiniLM embeddings + pglite. For Pi/servers.
+- **Full**: Openbox desktop + EmDash + Harper + scraper + embeddings.
+- Flavors live in the core repo: [labsbytir/Newsk](https://github.com/labsbytir/Newsk) (`os/`).
   LXQt is not available in Wolfi, so Full is Openbox-based until the LXQt stack lands.
 
 ## Container manager

@@ -20,4 +20,4 @@ Upstream projects and their licenses (full texts in `licenses/`):
 | Lucide icons | ISC | https://github.com/lucide-icons/lucide |
 | xorg-server | MIT | https://www.x.org |
 
-Service providers (terms, not OSS): Decodo, Webshare, Bright Data, Pexels/Wikimedia (per-image credits in `os/full/wallpapers/attribution.json`).
+Service providers (terms, not OSS): Decodo, Webshare, Bright Data, Pexels/Wikimedia (per-image credits in labsbytir/Newsk `os/full/wallpapers/attribution.json`).
