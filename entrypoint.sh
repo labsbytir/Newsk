@@ -1,6 +1,19 @@
 #!/bin/sh
 set -e
 
+print_boot() {
+  cat <<'LOGO'
+ _   _                    _
+| \ | | _____      _____| | __
+|  \| |/ _ \ \ /\ / / __| |/ /
+| |\  |  __/\ V  V /\__ \   <
+|_| \_|\___| \_/\_/ |___/_|\_\
+
+ (c) 2026 tir labs inc. - MIT - github.com/labsbytir/GoNewsk
+LOGO
+}
+print_boot
+
 # Resolve proxy URL (never embed secrets in the image).
 PX=""
 if [ -n "$WEBSHARE_TOKEN" ] && [ -x /usr/bin/resolve-proxy ]; then
