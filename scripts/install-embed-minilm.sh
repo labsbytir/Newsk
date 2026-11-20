@@ -12,7 +12,7 @@ if [ ! -f "$MODEL_DIR/package.json" ]; then
 fi
 if [ ! -d "$MODEL_DIR/node_modules/@electric-sql/pglite" ]; then
   echo "Installing pglite + pgvector extension..."
-  (cd "$MODEL_DIR" && npm install --no-audit --no-fund @electric-sql/pglite @electric-sql/pglite/vector)
+  (cd "$MODEL_DIR" && npm install --no-audit --no-fund @electric-sql/pglite)
 fi
 
 echo "Enable pgvector in pglite via:"
