@@ -1,5 +1,14 @@
 # GoNewsk
 
+![banner](./assets/banner.png)
+
+[![Go](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go)](https://go.dev)
+[![Lightpanda](https://img.shields.io/badge/Lightpanda-1.0.4-orange)](https://github.com/lightpanda-io/browser)
+[![Wolfi](https://img.shields.io/badge/Wolfi-Chainguard-blue)](https://www.chainguard.dev)
+[![melange](https://img.shields.io/badge/melange-apko-green)](https://github.com/chainguard-dev/melange)
+[![chromedp](https://img.shields.io/badge/chromedp-CDP-purple)](https://github.com/chromedp/chromedp)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
 > The world's media coverage in data.
 
 A headless news scraper that turns a curated list of news sources into structured JSON.
