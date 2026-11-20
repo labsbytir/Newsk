@@ -51,7 +51,7 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 Two providers supported. Pick one via env:
 
 - **Decodo** (default): set `PROXY_USERNAME`/`PROXY_PASSWORD` (leave as `USERNAME`/`PASSWORD` to disable).
-- **Webshare**: set `WEBSHARE_TOKEN`; the container resolves a proxy via `resolve-proxy` at startup.
+- **Bright Data**: set `BRIGHTDATA_API_KEY`/`BRIGHTDATA_API_TOKEN` for SDK access, or `BRIGHTDATA_CUSTOMER`+`BRIGHTDATA_ZONE`+`BRIGHTDATA_PASSWORD` (or `BRIGHTDATA_CDP_URL`) to route CDP through Bright Data's Browser API.
 
 Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/scrape.sh`, `examples/webshare.py`.
 

@@ -14,6 +14,10 @@ import (
 
 func main() {
 	cdpURL := envOr("LIGHTPANDA_CDP", "ws://127.0.0.1:9222")
+	if bd := proxy.BrightDataCDPURL(); bd != "" {
+		cdpURL = bd
+		log.Printf("using Bright Data CDP")
+	}
 	px := proxy.FromEnv()
 	if pu := px.URL(); pu != "" {
 		log.Printf("proxy configured: %s", pu)
