@@ -1,21 +1,39 @@
 #!/bin/sh
 set -e
 
-# Resolve proxy URL.
+# Resolve proxy URL (never embed secrets in the image).
 PX=""
-if [ -n "$WEBSHARE_TOKEN" ]; then
+if [ -n "$WEBSHARE_TOKEN" ] && [ -x /usr/bin/resolve-proxy ]; then
   PX=$(/usr/bin/resolve-proxy 2>/dev/null || true)
 elif [ -n "$PROXY_USERNAME" ] && [ "$PROXY_USERNAME" != "USERNAME" ] && \
      [ -n "$PROXY_PASSWORD" ] && [ "$PROXY_PASSWORD" != "PASSWORD" ]; then
   PX="http://${PROXY_USERNAME}:${PROXY_PASSWORD}@${PROXY_HOST:-isp.decodo.com}:${PROXY_PORT:-10000}"
 fi
 
-# Start Lightpanda with the proxy (if configured).
-if [ -n "$PX" ]; then
-  /usr/bin/lightpanda serve --host 0.0.0.0 --advertise-host "${ADVERTISE_HOST:-127.0.0.1}" --port 9222 --http-proxy "$PX" &
+# Bright Data CDP (secret-injected at runtime, not built in).
+if [ -n "$BRIGHTDATA_CDP_URL" ]; then
+  LIGHTPANDA_CDP="$BRIGHTDATA_CDP_URL"
+elif [ -n "$BRIGHTDATA_CUSTOMER" ] && [ -n "$BRIGHTDATA_ZONE" ] && [ -n "$BRIGHTDATA_PASSWORD" ]; then
+  LIGHTPANDA_CDP="wss://brd-customer-${BRIGHTDATA_CUSTOMER}-zone-${BRIGHTDATA_ZONE}:${BRIGHTDATA_PASSWORD}@brd.superproxy.io:9222"
 else
-  /usr/bin/lightpanda serve --host 0.0.0.0 --advertise-host "${ADVERTISE_HOST:-127.0.0.1}" --port 9222 &
+  LIGHTPANDA_CDP="${LIGHTPANDA_CDP:-ws://127.0.0.1:9222/}"
 fi
+export LIGHTPANDA_CDP
+export SOURCES_CSV="${SOURCES_CSV:-sources.csv}"
+export OUTPUT="${OUTPUT:-results.jsonl}"
+export RECONCILED="${RECONCILED:-reconciled.jsonl}"
+export UPLOAD_URL="${UPLOAD_URL:-}"
+export API_KEY="${API_KEY:-}"
+export BATCH_MB="${BATCH_MB:-50}"
+export LOOP="${LOOP:-0}"
+export SCRAPE_INTERVAL="${SCRAPE_INTERVAL:-1h}"
+
+# Start Lightpanda with the proxy (if configured).
+ARGS="--host 0.0.0.0 --advertise-host "${ADVERTISE_HOST:-127.0.0.1}" --port 9222"
+if [ -n "$PX" ]; then
+  ARGS="$ARGS --http-proxy $PX"
+fi
+/usr/bin/lightpanda serve $ARGS &
 LP_PID=$!
 
 # Wait for CDP.
@@ -24,7 +42,7 @@ for i in $(seq 1 30); do
   sleep 1
 done
 
-# Run the scraper.
+# Run scraper (+ reconciliation + upload if configured).
 /usr/bin/gonewsk
 RC=$?
 kill $LP_PID 2>/dev/null || true

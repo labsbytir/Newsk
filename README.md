@@ -87,6 +87,25 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 
 See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
 
+## Platform (Cloudflare Workers)
+
+- `workers/upload/` — API-key-gated upload endpoint. Validates keys against a KV store, accepts batched JSONL chunks (<90MB each due to Worker limits), and writes them to an R2 bucket. S3/R2 credentials live in Cloudflare secrets, never in the container.
+- `workers/verify/` — Verification/quarantine worker. Consumes uploads, validates JSONL, scans for PII, routes clean records to `verified/` and suspicious ones to `quarantined/`.
+- `embedding/` — Python container that reads `verified/` JSONL, embeds title+text with a small sentence-transformers model, and writes embedding JSONL.
+
+See each worker's `wrangler.toml` for bindings (KV namespace, R2 bucket, Queue).
+
+## Batch & continuous mode
+
+The container reconciles (dedup, normalize) before uploading, splits the output into chunks, and posts each chunk to the upload Worker with an `x-api-key`. Run continuously with `LOOP=1 SCRAPE_INTERVAL=1h`.
+
+```sh
+LOOP=1 SCRAPE_INTERVAL=30m \
+  UPLOAD_URL=https://gonewsk-upload.example.com \
+  API_KEY=gk_... \
+  ./gonewsk
+```
+
 ## Build from source
 
 ```sh

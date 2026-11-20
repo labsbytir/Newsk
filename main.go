@@ -4,40 +4,110 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"flag"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/labsbytir/GoNewsk/internal/proxy"
+	"github.com/labsbytir/GoNewsk/internal/reconcile"
 	"github.com/labsbytir/GoNewsk/internal/scraper"
+	"github.com/labsbytir/GoNewsk/internal/upload"
 )
 
+type config struct {
+	cdpURL        string
+	sourcesCSV    string
+	output        string
+	reconciled    string
+	uploadURL     string
+	apiKey        string
+	batchMB       int64
+	loop          bool
+	interval      time.Duration
+	brightData    bool
+}
+
 func main() {
-	cdpURL := envOr("LIGHTPANDA_CDP", "ws://127.0.0.1:9222")
-	if bd := proxy.BrightDataCDPURL(); bd != "" {
-		cdpURL = bd
-		log.Printf("using Bright Data CDP")
-	}
-	px := proxy.FromEnv()
-	if pu := px.URL(); pu != "" {
-		log.Printf("proxy configured: %s", pu)
+	cfg := config{}
+	flag.StringVar(&cfg.cdpURL, "cdp-url", envOr("LIGHTPANDA_CDP", "ws://127.0.0.1:9222/"), "Lightpanda CDP URL")
+	flag.StringVar(&cfg.sourcesCSV, "sources", envOr("SOURCES_CSV", "sources.csv"), "Input sources CSV")
+	flag.StringVar(&cfg.output, "output", envOr("OUTPUT", "results.jsonl"), "Raw output JSONL")
+	flag.StringVar(&cfg.reconciled, "reconciled", envOr("RECONCILED", "reconciled.jsonl"), "Reconciled output JSONL")
+	flag.StringVar(&cfg.uploadURL, "upload-url", envOr("UPLOAD_URL", ""), "Cloudflare upload Worker URL (enables upload)")
+	flag.StringVar(&cfg.apiKey, "api-key", envOr("API_KEY", ""), "API key for upload Worker")
+	flag.Int64Var(&cfg.batchMB, "batch-mb", 50, "Max MB per upload chunk")
+	flag.BoolVar(&cfg.loop, "loop", envOr("LOOP", "") == "1", "Continuous scrape loop")
+	flag.DurationVar(&cfg.interval, "interval", envOrDuration("SCRAPE_INTERVAL", 1*time.Hour), "Loop interval")
+	flag.BoolVar(&cfg.brightData, "bright-data", envOr("BRIGHT_DATA", "") == "1", "Use Bright Data CDP URL builder")
+	flag.Parse()
+
+	if cfg.brightData {
+		if bd := proxy.BrightDataCDPURL(); bd != "" {
+			cfg.cdpURL = bd
+			log.Printf("using Bright Data CDP")
+		}
 	}
 
-	sourcesCSV := envOr("SOURCES_CSV", "sources.csv")
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+
+	runOnce := func() error {
+		log.Printf("scraping %s -> %s", cfg.sourcesCSV, cfg.output)
+		if err := scrapeFile(cfg.cdpURL, cfg.sourcesCSV, cfg.output); err != nil {
+			return err
+		}
+
+		kept, total, err := reconcile.Run(cfg.output, cfg.reconciled)
+		if err != nil {
+			return err
+		}
+		log.Printf("reconciled %d/%d -> %s", kept, total, cfg.reconciled)
+
+		if cfg.uploadURL != "" && cfg.apiKey != "" {
+			if err := uploadReconciled(cfg.uploadURL, cfg.apiKey, cfg.reconciled, cfg.batchMB); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	if cfg.loop {
+		for {
+			select {
+			case <-sig:
+				log.Println("shutting down")
+				return
+			case <-time.After(cfg.interval):
+				if err := runOnce(); err != nil {
+					log.Printf("loop error: %v", err)
+				}
+			}
+		}
+	} else {
+		if err := runOnce(); err != nil {
+			log.Fatal(err)
+		}
+	}
+}
+
+func scrapeFile(cdpURL, sourcesCSV, output string) error {
 	f, err := os.Open(sourcesCSV)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer f.Close()
 	r := csv.NewReader(f)
 	rows, err := r.ReadAll()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
-	out, err := os.Create(envOr("OUTPUT", "results.jsonl"))
+	out, err := os.Create(output)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer out.Close()
 	enc := json.NewEncoder(out)
@@ -46,29 +116,56 @@ func main() {
 	defer cancel()
 
 	for i, row := range rows {
-		if i == 0 {
-			continue // header
-		}
-		if len(row) < 2 {
+		if i == 0 || len(row) < 2 || row[1] == "" {
 			continue
 		}
-		link := row[1]
-		if link == "" {
-			continue
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
 		}
-		res, err := scraper.Run(ctx, cdpURL, link)
+		res, err := scraper.Run(ctx, cdpURL, row[1])
 		if err != nil {
-			log.Printf("err %s: %v", link, err)
+			log.Printf("err %s: %v", row[1], err)
 			continue
 		}
-		_ = enc.Encode(res)
+		if err := enc.Encode(res); err != nil {
+			return err
+		}
 		log.Printf("[%d/%d] %s", i, len(rows), res.Title)
 	}
+	return nil
+}
+
+func uploadReconciled(endpoint, apiKey, path string, batchMB int64) error {
+	u := upload.New(endpoint, apiKey)
+	batchID := time.Now().UTC().Format("20060102-150405")
+	chunks, err := upload.Split(path, ".gonewsk-batches", batchMB*1024*1024)
+	if err != nil {
+		return err
+	}
+	log.Printf("uploading %d chunks (~%dMB each)", len(chunks), batchMB)
+	for _, c := range chunks {
+		if err := u.Upload(batchID, c); err != nil {
+			return err
+		}
+		log.Printf("uploaded chunk %d/%d (%d bytes)", c.Index+1, c.Total, c.Bytes)
+	}
+	return nil
 }
 
 func envOr(k, def string) string {
 	if v := os.Getenv(k); v != "" {
 		return v
+	}
+	return def
+}
+
+func envOrDuration(k string, def time.Duration) time.Duration {
+	if v := os.Getenv(k); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			return d
+		}
 	}
 	return def
 }

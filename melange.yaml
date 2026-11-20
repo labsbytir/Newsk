@@ -2,7 +2,7 @@ package:
   name: gonewsk
   version: 0.1.0
   epoch: 0
-  description: "GoNewsk: headless news scraper powered by Lightpanda"
+  description: "GoNewsk: headless news scraper with reconcile, batch upload, and embedding-ready output"
   copyright:
     - license: MIT
 
@@ -39,7 +39,9 @@ pipeline:
       chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
       cp entrypoint.sh ${{targets.contextdir}}/usr/bin/entrypoint.sh
       chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh
-      # resolve-proxy may not exist if build skipped; install if present
       if [ -f resolve-proxy ]; then install -m 0755 resolve-proxy ${{targets.contextdir}}/usr/bin/resolve-proxy; fi
 
   - uses: strip
+
+entrypoint:
+  command: /usr/bin/entrypoint.sh

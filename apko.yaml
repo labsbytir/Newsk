@@ -21,4 +21,10 @@ entrypoint:
   command: /usr/bin/entrypoint.sh
 
 environment:
-  LIGHTPANDA_CDP: "ws://127.0.0.1:9222"
+  LIGHTPANDA_CDP: "ws://127.0.0.1:9222/"
+  SOURCES_CSV: sources.csv
+  OUTPUT: results.jsonl
+  RECONCILED: reconciled.jsonl
+  BATCH_MB: "50"
+  LOOP: "0"
+  SCRAPE_INTERVAL: 1h
