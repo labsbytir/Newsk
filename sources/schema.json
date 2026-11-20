@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "News publication source entry",
+  "description": "One object per news publication in the weekly source list.",
+  "type": "object",
+  "required": [
+    "id", "name", "url", "country", "language", "type",
+    "description", "ownership_structure", "year_founded", "founders",
+    "topics", "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable slug/key for the publication. Never changes, even if the name does."
+    },
+    "name": {
+      "type": "string",
+      "description": "Publication name."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Homepage or link to the publication (the link in your source list)."
+    },
+    "feed_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "Optional RSS/Atom feed URL for scrapers."
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO-3166-1 alpha-2 country code, e.g. US, GB, FR."
+    },
+    "language": {
+      "type": "string",
+      "description": "Primary language code, e.g. en, es, fr."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["state-sponsored", "independent", "mixed"],
+      "description": "State-sponsored, independent, or mixed ownership/control."
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description of the publication."
+    },
+    "ownership_structure": {
+      "type": "string",
+      "description": "Who owns or controls the publication (company, group, state, etc.)."
+    },
+    "year_founded": {
+      "type": "integer",
+      "description": "Year the publication was founded."
+    },
+    "founders": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Founder names."
+    },
+    "name_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "year"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "year": { "type": "integer" }
+        }
+      },
+      "description": "Historical name changes, each with from, to, and year."
+    },
+    "topics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Topics covered by the publication."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date this entry last changed. Drives Sunday release inclusion."
+    },
+    "last_verified": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Date the entry's claims were last checked against reality."
+    },
+    "timezone": {
+      "type": ["string", "null"],
+      "description": "IANA timezone for the source's local scrape time, e.g. America/New_York."
+    },
+    "local_scrape_time": {
+      "type": ["string", "null"],
+      "description": "Local time to scrape this source, HH:MM. Defaults to 06:00."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text caveats."
+    }
+  },
+  "additionalProperties": false
+}
