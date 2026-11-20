@@ -1,48 +1,87 @@
 # GoNewsk
 
-Headless news scraper powered by [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than Chrome). Runs on Wolfi Linux packaged with apko + melange.
+> The world's media coverage in data.
 
-## Proxy
+A headless news scraper that turns the MediaCloud directory (28k+ sources) into structured
+JSON. Built on [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than
+Chrome), packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
+and tRPC.
 
-Credentials are never committed. Copy `proxy.example.py` shape into env vars:
+Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
+Built for use by [tirPLM](https://github.com/labsbytir) (powerful little machines).
 
-- `PROXY_HOST` (default `isp.decodo.com`)
-- `PROXY_PORT` (default `10000`)
-- `PROXY_USERNAME`
-- `PROXY_PASSWORD`
-
-If `PROXY_USERNAME`/`PROXY_PASSWORD` are unset (still `USERNAME`/`PASSWORD`), proxy is disabled.
-
-## Run
+## Quick start
 
 ```sh
-LIGHTPANDA_CDP=ws://127.0.0.1:9222 SOURCES_CSV=sources.csv ./gonewsk
+# 1. Get the binary (private repo — needs a token)
+TOKEN=$(gh auth token)
+ID=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/labsbytir/GoNewsk/releases/latest \
+  | python3 -c "import json,sys; print([a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='gonewsk-linux-amd64'][0])")
+curl -L -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
+  https://api.github.com/repos/labsbytir/GoNewsk/releases/assets/$ID -o gonewsk
+chmod +x gonewsk
+
+# 2. Start Lightpanda (advertise-host matters when scraper runs in another container)
+lightpanda serve --host 0.0.0.0 --advertise-host 127.0.0.1 --port 9222 &
+
+# 3. Run
+SOURCES_CSV=sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./gonewsk
+# → results.jsonl
 ```
 
-Multi-container: Lightpanda advertises its own CDP URL, so when the
-scraper runs in a different container you must start Lightpanda with
-`--advertise-host <name-reachable-from-scraper>` (e.g. `--host 0.0.0.0
---advertise-host lp --port 9222`) or the scraper follows the advertised
-`ws://127.0.0.1:9222/` and fails to connect.
-
-## Build image
+Or run the whole thing in a container:
 
 ```sh
-melange build melange.yaml
-apko build apko.yaml gonewsk:latest gonewsk.tar
+podman load -i gonewsk-image.tar
+podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data/results.jsonl gonewsk:test
 ```
+
+## What it does
+
+- Reads a CSV of sources (see [NewskList](https://github.com/labsbytir/NewskList)).
+- Drives Lightpanda over CDP (chromedp) to fetch each homepage.
+- Writes one JSON line per source: `{ url, title, text, fetched }`.
+- Serves the collected data over four APIs (below).
+
+## Configuration
+
+| Env var | Default | Notes |
+|---|---|---|
+| `SOURCES_CSV` | `sources.csv` | Input catalog |
+| `OUTPUT` | `results.jsonl` | Output path |
+| `LIGHTPANDA_CDP` | `ws://127.0.0.1:9222` | Lightpanda CDP URL |
+| `PROXY_HOST` / `PROXY_PORT` | `isp.decodo.com` / `10000` | Proxy host/port |
+| `PROXY_USERNAME` / `PROXY_PASSWORD` | `USERNAME` / `PASSWORD` | Leave as placeholders to disable |
 
 ## APIs
 
-- REST with sparse fieldsets: `GET /api/items?fields=id,title`
-- JSON-RPC 2.0: `POST /rpc` (`list`, `get`)
-- gRPC / ConnectRPC: see `proto/gonewsk.proto`
-- tRPC: see `api/trpc.example.ts` (requires JS runtime)
+Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 
-## Experiment By
+- **REST (sparse fieldsets):** `GET /api/items?fields=id,title`
+- **JSON-RPC 2.0:** `POST /rpc` with `{"jsonrpc":"2.0","method":"list","id":1}`
+- **gRPC / ConnectRPC:** see `proto/gonewsk.proto` (compiled Go or Rust binary, <15MB)
+- **tRPC:** see `api/trpc.example.ts` (requires a JS runtime in the image)
 
-github.com/labsbytir
+## Container manager
 
-## Built for use by
+See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
 
-tirPLM (powerful little machines)
+## Build from source
+
+```sh
+# Go binary
+go build -o gonewsk .
+
+# Wolfi image
+melange build melange.yaml --arch x86_64,aarch64 --signing-key melange.rsa
+apko build apko.yaml gonewsk:latest gonewsk.tar \
+  --repository-append packages --keyring-append melange.rsa.pub --arch x86_64,aarch64
+podman load -i gonewsk.tar
+```
+
+Lightpanda is built from source in CI (`.github/workflows/build-lightpanda.yml`); the
+melange pipeline pins a released binary (bumped by `update-packages.yml`).
+
+## License
+
+MIT. See [ATTRIBUTION.md](ATTRIBUTION.md) for upstream credits (Lightpanda, Wolfi).
