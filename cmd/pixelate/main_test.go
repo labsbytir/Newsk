@@ -8,6 +8,24 @@ import (
 	"testing"
 )
 
+func TestAccentTint(t *testing.T) {
+	a := color.RGBA{0, 0, 255, 255}
+	tinted := tintPalette(gameboy, a)
+	if len(tinted) != len(gameboy) {
+		t.Fatal("length changed")
+	}
+	if tinted[0] == gameboy[0] {
+		t.Fatal("no tint applied")
+	}
+	// blue channel must move toward 255
+	if tinted[0].B <= gameboy[0].B {
+		t.Fatalf("blue did not increase: %v -> %v", gameboy[0], tinted[0])
+	}
+	if _, err := parseHex("zzzzzz"); err == nil {
+		t.Fatal("expected hex error")
+	}
+}
+
 func TestPixelate(t *testing.T) {
 	// 64x64 gradient, no network needed.
 	src := image.NewRGBA(image.Rect(0, 0, 64, 64))
