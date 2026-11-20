@@ -19,5 +19,6 @@ Upstream projects and their licenses (full texts in `licenses/`):
 | sentence-transformers | Apache-2.0 | https://github.com/huggingface/sentence-transformers |
 | Lucide icons | ISC | https://github.com/lucide-icons/lucide |
 | xorg-server | MIT | https://www.x.org |
+| Dangerzone | AGPL-3.0 | https://github.com/freedomofpress/dangerzone |
 
 Service providers (terms, not OSS): Decodo, Webshare, Bright Data, Pexels/Wikimedia (per-image credits in `os/full/wallpapers/attribution.json`).
