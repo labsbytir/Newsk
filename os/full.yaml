@@ -1,6 +1,7 @@
-# Newsk Full — Lite + JWM desktop + EmDash editor + Harper + icons + wallpapers.
-# Requires the emdash + emdash-harper APKs (built from labsbytir/EmDash)
-# in the local packages dir passed via --repository-append.
+# Newsk Full — Openbox desktop + EmDash + Harper + scraper + MiniLM.
+# LXQt is NOT in Wolfi (no lxqt-*, no QtSvg); this Openbox desktop is what
+# builds today. Same Newsk core as Lite. GUI runs against host X:
+#   podman run -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix newsk-full
 contents:
   keyring:
     - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
@@ -13,9 +14,15 @@ contents:
     - nodejs-24
     - npm
     - xorg-server
-    - jwm
+    - openbox
+    - xterm
+    - feh
+    - gtk-3
+    - hicolor-icon-theme
+    - python3.13
     - emdash
     - emdash-harper
+    - newsk-full-assets
     - gonewsk
     - gonewsk-embed-minilm
 
@@ -29,10 +36,10 @@ accounts:
   run-as: nonroot
 
 entrypoint:
-  command: /usr/bin/jwm
+  command: /usr/bin/newsk-desktop
 
 annotations:
   org.opencontainers.image.title: "Newsk Full"
-  org.opencontainers.image.description: "Newsk Full: JWM desktop + EmDash + Harper + scraper + embeddings. tir labs inc."
+  org.opencontainers.image.description: "Newsk Full: Openbox desktop + EmDash + Harper + scraper. tir labs inc."
   org.opencontainers.image.vendor: "tir labs inc."
   org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"

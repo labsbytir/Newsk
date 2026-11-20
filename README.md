@@ -97,6 +97,12 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 - **gRPC / ConnectRPC:** see `proto/gonewsk.proto` (compiled Go or Rust binary, <15MB)
 - **tRPC:** see `api/trpc.example.ts` (requires a JS runtime in the image)
 
+## Flavors (two — same Newsk core)
+
+- **Lite** (`os/lite.yaml`): headless scraper + MiniLM embeddings + pglite. For Pi/servers.
+- **Full** (`os/full.yaml`): Openbox desktop + EmDash + Harper + scraper + embeddings.
+  LXQt is not available in Wolfi, so Full is Openbox-based until the LXQt stack lands.
+
 ## Container manager
 
 See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
