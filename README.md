@@ -46,6 +46,15 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 - Writes one JSON line per source: `{ url, title, text, fetched }`.
 - Serves the collected data over four APIs (below).
 
+## Proxy
+
+Two providers supported. Pick one via env:
+
+- **Decodo** (default): set `PROXY_USERNAME`/`PROXY_PASSWORD` (leave as `USERNAME`/`PASSWORD` to disable).
+- **Webshare**: set `WEBSHARE_TOKEN`; the container resolves a proxy via `resolve-proxy` at startup.
+
+Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/scrape.sh`, `examples/webshare.py`.
+
 ## Configuration
 
 | Env var | Default | Notes |
