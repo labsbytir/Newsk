@@ -13,9 +13,7 @@ import sys
 from datetime import date, datetime, timedelta
 
 REQUIRED_FIELDS = [
-    "id", "name", "url", "country", "language", "type",
-    "description", "ownership_structure", "year_founded", "founders",
-    "topics", "updated_at",
+    "id", "name", "url", "country", "updated_at",
 ]
 
 VALID_TYPES = {"state-sponsored", "independent", "mixed"}
@@ -43,13 +41,13 @@ def validate(entry, path):
             errors.append(f"{path}: missing required field {field}")
         elif entry[field] in (None, ""):
             errors.append(f"{path}: empty required field {field}")
-    if "type" in entry and entry["type"] not in VALID_TYPES:
+    if entry.get("type") is not None and entry["type"] not in VALID_TYPES:
         errors.append(f'{path}: type must be one of {sorted(VALID_TYPES)}, got {entry["type"]!r}')
     if "updated_at" in entry:
         parse_date(entry["updated_at"], "updated_at", path)
-    if "founders" in entry and not isinstance(entry["founders"], list):
+    if entry.get("founders") is not None and not isinstance(entry["founders"], list):
         errors.append(f"{path}: founders must be an array of strings")
-    if "topics" in entry and not isinstance(entry["topics"], list):
+    if entry.get("topics") is not None and not isinstance(entry["topics"], list):
         errors.append(f"{path}: topics must be an array of strings")
     if "name_changes" in entry and entry["name_changes"] is not None:
         for i, nc in enumerate(entry["name_changes"]):
@@ -62,10 +60,11 @@ def validate(entry, path):
 def load_sources(sources_dir):
     entries = []
     errors = []
-    for name in sorted(os.listdir(sources_dir)):
-        if name == "schema.json" or not name.endswith(".json"):
-            continue
-        path = os.path.join(sources_dir, name)
+    for root, _dirs, files in os.walk(sources_dir):
+        for name in sorted(files):
+            if name == "schema.json" or not name.endswith(".json"):
+                continue
+            path = os.path.join(root, name)
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 entry = json.load(fh)

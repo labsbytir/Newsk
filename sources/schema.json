@@ -1,21 +1,19 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "News publication source entry",
-  "description": "One object per news publication in the weekly source list.",
+  "description": "One object per news publication in the weekly source list. Bulk-imported entries may leave enrichment fields null until researched.",
   "type": "object",
   "required": [
-    "id", "name", "url", "country", "language", "type",
-    "description", "ownership_structure", "year_founded", "founders",
-    "topics", "updated_at"
+    "id", "name", "url", "country", "updated_at"
   ],
   "properties": {
     "id": {
       "type": "string",
-      "description": "Stable slug/key for the publication. Never changes, even if the name does."
+      "description": "Stable slug/key for the publication: domain slug plus country suffix (e.g. bbc-com--us). Never changes."
     },
     "name": {
       "type": "string",
-      "description": "Publication name."
+      "description": "Publication name (domain for bulk imports until researched)."
     },
     "url": {
       "type": "string",
@@ -32,30 +30,30 @@
       "description": "ISO-3166-1 alpha-2 country code, e.g. US, GB, FR."
     },
     "language": {
-      "type": "string",
-      "description": "Primary language code, e.g. en, es, fr."
+      "type": ["string", "null"],
+      "description": "Primary language code, e.g. en, es, fr. Null until researched."
     },
     "type": {
-      "type": "string",
-      "enum": ["state-sponsored", "independent", "mixed"],
-      "description": "State-sponsored, independent, or mixed ownership/control."
+      "type": ["string", "null"],
+      "enum": ["state-sponsored", "independent", "mixed", null],
+      "description": "State-sponsored, independent, or mixed ownership/control. Null until researched."
     },
     "description": {
-      "type": "string",
-      "description": "Short description of the publication."
+      "type": ["string", "null"],
+      "description": "Short description of the publication. Null until researched."
     },
     "ownership_structure": {
-      "type": "string",
-      "description": "Who owns or controls the publication (company, group, state, etc.)."
+      "type": ["string", "null"],
+      "description": "Who owns or controls the publication (company, group, state, etc.). Null until researched."
     },
     "year_founded": {
-      "type": "integer",
-      "description": "Year the publication was founded."
+      "type": ["integer", "null"],
+      "description": "Year the publication was founded. Null until researched."
     },
     "founders": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Founder names."
+      "description": "Founder names. Empty until researched."
     },
     "name_changes": {
       "type": "array",
@@ -73,7 +71,19 @@
     "topics": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Topics covered by the publication."
+      "description": "Topics covered by the publication. Empty until researched."
+    },
+    "story_count": {
+      "type": ["integer", "null"],
+      "description": "Story count from the bulk import file, when available."
+    },
+    "timezone": {
+      "type": ["string", "null"],
+      "description": "IANA timezone for the source's local scrape time, e.g. America/New_York."
+    },
+    "local_scrape_time": {
+      "type": ["string", "null"],
+      "description": "Local time to scrape this source, HH:MM. Defaults to 06:00."
     },
     "updated_at": {
       "type": "string",
@@ -84,14 +94,6 @@
       "type": ["string", "null"],
       "format": "date",
       "description": "Date the entry's claims were last checked against reality."
-    },
-    "timezone": {
-      "type": ["string", "null"],
-      "description": "IANA timezone for the source's local scrape time, e.g. America/New_York."
-    },
-    "local_scrape_time": {
-      "type": ["string", "null"],
-      "description": "Local time to scrape this source, HH:MM. Defaults to 06:00."
     },
     "notes": {
       "type": "string",

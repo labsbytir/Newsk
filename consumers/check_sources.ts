@@ -2,9 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const REQUIRED_FIELDS = [
-  "id", "name", "url", "country", "language", "type",
-  "description", "ownership_structure", "year_founded", "founders",
-  "topics", "updated_at",
+  "id", "name", "url", "country", "updated_at",
 ];
 
 const VALID_TYPES = new Set(["state-sponsored", "independent", "mixed"]);
