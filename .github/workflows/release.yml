@@ -30,7 +30,7 @@ jobs:
       - name: Build Wolfi image
         run: |
           melange keygen
-          melange build melange.yaml --arch x86_64,aarch64 --signing-key melange.rsa
+          melange build melange.yaml --runner docker --arch x86_64,aarch64 --signing-key melange.rsa
           apko build apko.yaml gonewsk:${{ github.event.inputs.version || github.ref_name }} gonewsk-image.tar \
             --repository-append packages --keyring-append melange.rsa.pub --arch x86_64,aarch64
       - name: Create release
