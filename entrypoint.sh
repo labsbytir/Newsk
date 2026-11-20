@@ -28,6 +28,11 @@ export BATCH_MB="${BATCH_MB:-50}"
 export LOOP="${LOOP:-0}"
 export SCRAPE_INTERVAL="${SCRAPE_INTERVAL:-1h}"
 
+# Optional first-boot embed pack installer.
+if [ "${GO_NEWSK_FIRST_BOOT:-0}" = "1" ] && [ -x /usr/bin/gonewsk-first-boot ]; then
+  /usr/bin/gonewsk-first-boot
+fi
+
 # Start Lightpanda with the proxy (if configured).
 ARGS="--host 0.0.0.0 --advertise-host "${ADVERTISE_HOST:-127.0.0.1}" --port 9222"
 if [ -n "$PX" ]; then

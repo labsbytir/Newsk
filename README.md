@@ -87,6 +87,33 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 
 See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
 
+## Embedding packs (first boot)
+
+Four containers in total — one base plus three optional embedding packs.
+On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
+
+| Pack | Model | Vector DB |
+|---|---|---|
+| `none` (base) | — | — |
+| `minilm` | all-MiniLM-L6-v2 | postgresql + pgvector |
+| `bge` | BAAI/bge-small-en-v1.5 | postgresql + pgvector |
+| `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 | postgresql + pgvector |
+
+```sh
+GO_NEWSK_FIRST_BOOT=1 podman run --rm gonewsk:test
+# pick 1-4 at the prompt
+```
+
+Each pack installs `python3.13`, `sentence-transformers`, `postgresql-16`, `pgvector-16`
+and downloads the model weights. pgvector is enabled via `CREATE EXTENSION IF NOT EXISTS vector;`.
+(pglite, the WASM Postgres, can be added via npm if preferred.)
+
+```sh
+# Install a pack manually after boot:
+apk add --no-cache gonewsk-embed-minilm
+gonewsk-install-embed-minilm
+```
+
 ## Platform (Cloudflare Workers)
 
 - `workers/upload/` — API-key-gated upload endpoint. Validates keys against a KV store, accepts batched JSONL chunks (<90MB each due to Worker limits), and writes them to an R2 bucket. S3/R2 credentials live in Cloudflare secrets, never in the container.

@@ -19,6 +19,58 @@ environment:
       - busybox
       - wget
 
+subpackages:
+  - name: gonewsk-embed-minilm
+    description: "GoNewsk + all-MiniLM-L6-v2 embeddings + pgvector (pglite-ready)"
+    dependencies:
+      runtime:
+        - python3.13
+        - py3.13-pip
+        - postgresql-16
+        - pgvector-16
+    pipeline:
+      - runs: |
+          mkdir -p ${{targets.contextdir}}/opt/gonewsk/embedding/all-minilm-l6-v2
+          mkdir -p ${{targets.contextdir}}/usr/bin
+          wget -q https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/model.safetensors -O ${{targets.contextdir}}/opt/gonewsk/embedding/all-minilm-l6-v2/model.safetensors
+          wget -q https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/config.json -O ${{targets.contextdir}}/opt/gonewsk/embedding/all-minilm-l6-v2/config.json
+          cp scripts/install-embed-minilm.sh ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-minilm
+          chmod +x ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-minilm
+
+  - name: gonewsk-embed-bge
+    description: "GoNewsk + BAAI/bge-small-en-v1.5 embeddings + pgvector (pglite-ready)"
+    dependencies:
+      runtime:
+        - python3.13
+        - py3.13-pip
+        - postgresql-16
+        - pgvector-16
+    pipeline:
+      - runs: |
+          mkdir -p ${{targets.contextdir}}/opt/gonewsk/embedding/bge-small-en-v1.5
+          mkdir -p ${{targets.contextdir}}/usr/bin
+          wget -q https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/model.safetensors -O ${{targets.contextdir}}/opt/gonewsk/embedding/bge-small-en-v1.5/model.safetensors
+          wget -q https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/config.json -O ${{targets.contextdir}}/opt/gonewsk/embedding/bge-small-en-v1.5/config.json
+          cp scripts/install-embed-bge.sh ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-bge
+          chmod +x ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-bge
+
+  - name: gonewsk-embed-snowflake
+    description: "GoNewsk + Snowflake/snowflake-arctic-embed-m-v2.0 embeddings + pgvector (pglite-ready)"
+    dependencies:
+      runtime:
+        - python3.13
+        - py3.13-pip
+        - postgresql-16
+        - pgvector-16
+    pipeline:
+      - runs: |
+          mkdir -p ${{targets.contextdir}}/opt/gonewsk/embedding/snowflake-arctic-embed-m-v2.0
+          mkdir -p ${{targets.contextdir}}/usr/bin
+          wget -q https://huggingface.co/Snowflake/snowflake-arctic-embed-m-v2.0/resolve/main/model.safetensors -O ${{targets.contextdir}}/opt/gonewsk/embedding/snowflake-arctic-embed-m-v2.0/model.safetensors
+          wget -q https://huggingface.co/Snowflake/snowflake-arctic-embed-m-v2.0/resolve/main/config.json -O ${{targets.contextdir}}/opt/gonewsk/embedding/snowflake-arctic-embed-m-v2.0/config.json
+          cp scripts/install-embed-snowflake.sh ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-snowflake
+          chmod +x ${{targets.contextdir}}/usr/bin/gonewsk-install-embed-snowflake
+
 pipeline:
   - uses: go/build
     with:
@@ -38,10 +90,8 @@ pipeline:
       wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
       chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
       cp entrypoint.sh ${{targets.contextdir}}/usr/bin/entrypoint.sh
-      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh
+      cp scripts/first-boot.sh ${{targets.contextdir}}/usr/bin/gonewsk-first-boot
+      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh ${{targets.contextdir}}/usr/bin/gonewsk-first-boot
       if [ -f resolve-proxy ]; then install -m 0755 resolve-proxy ${{targets.contextdir}}/usr/bin/resolve-proxy; fi
 
   - uses: strip
-
-entrypoint:
-  command: /usr/bin/entrypoint.sh
