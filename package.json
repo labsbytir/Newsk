@@ -1,0 +1,10 @@
+{
+  "name": "gonewsk",
+  "version": "0.1.0",
+  "description": "GoNewsk headless news scraper powered by Lightpanda",
+  "bin": { "gonewsk": "bin/gonewsk.js" },
+  "scripts": { "postinstall": "node scripts/install.js" },
+  "repository": { "type": "git", "url": "https://github.com/labsbytir/GoNewsk.git" },
+  "license": "MIT",
+  "keywords": ["scraper", "news", "lightpanda", "headless"]
+}

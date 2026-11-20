@@ -25,3 +25,18 @@ LIGHTPANDA_CDP=ws://127.0.0.1:9222 SOURCES_CSV=sources.csv ./gonewsk
 melange build melange.yaml
 apko build apko.yaml gonewsk:latest gonewsk.tar
 ```
+
+## APIs
+
+- REST with sparse fieldsets: `GET /api/items?fields=id,title`
+- JSON-RPC 2.0: `POST /rpc` (`list`, `get`)
+- gRPC / ConnectRPC: see `proto/gonewsk.proto`
+- tRPC: see `api/trpc.example.ts` (requires JS runtime)
+
+## Experiment By
+
+github.com/labsbytir
+
+## Built for use by
+
+tirPLM (powerful little machines)

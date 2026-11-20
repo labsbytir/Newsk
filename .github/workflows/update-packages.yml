@@ -1,0 +1,17 @@
+name: Check package updates
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check melange lock / upstream versions
+        run: |
+          echo "Checking upstream package versions..."
+          # Placeholder: extend with actual version comparison logic
+          echo "done"
