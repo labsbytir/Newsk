@@ -2,9 +2,11 @@
 
 > The world's media coverage in data.
 
-A headless news scraper that turns the MediaCloud directory (28k+ sources) into structured
-JSON. Built on [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than
-Chrome), packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
+A headless news scraper that turns a curated list of news sources into structured JSON.
+The seed catalog comes from [NewskList](https://github.com/labsbytir/NewskList) (28k+
+MediaCloud sources) and is then extended by hand. Built on
+[Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than Chrome),
+packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
 and tRPC.
 
 Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
@@ -38,8 +40,8 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 
 ## What it does
 
-- Reads a CSV of sources (see [NewskList](https://github.com/labsbytir/NewskList)).
-- Drives Lightpanda over CDP (chromedp) to fetch each homepage.
+- Reads a curated CSV of sources (seeded from NewskList, then added to by hand).
+- Drives Lightpanda over CDP (chromedp) to fetch each source's homepage.
 - Writes one JSON line per source: `{ url, title, text, fetched }`.
 - Serves the collected data over four APIs (below).
 
@@ -47,7 +49,7 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 
 | Env var | Default | Notes |
 |---|---|---|
-| `SOURCES_CSV` | `sources.csv` | Input catalog |
+| `SOURCES_CSV` | `sources.csv` | Input catalog (curated) |
 | `OUTPUT` | `results.jsonl` | Output path |
 | `LIGHTPANDA_CDP` | `ws://127.0.0.1:9222` | Lightpanda CDP URL |
 | `PROXY_HOST` / `PROXY_PORT` | `isp.decodo.com` / `10000` | Proxy host/port |
