@@ -7,6 +7,9 @@ MODEL_DIR="/opt/gonewsk/embedding/bge-small-en-v1.5"
 echo "Model weights: $MODEL_DIR"
 ls -la "$MODEL_DIR" 2>/dev/null || echo "Model weights missing - will download on first run."
 
+if [ ! -f "$MODEL_DIR/package.json" ]; then
+  (cd "$MODEL_DIR" && npm init -y >/dev/null 2>&1)
+fi
 if [ ! -d "$MODEL_DIR/node_modules/@electric-sql/pglite" ]; then
   echo "Installing pglite + pgvector extension..."
   (cd "$MODEL_DIR" && npm install --no-audit --no-fund @electric-sql/pglite @electric-sql/pglite/vector)

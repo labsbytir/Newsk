@@ -18,6 +18,8 @@ environment:
       - ca-certificates-bundle
       - busybox
       - wget
+      - nodejs-24
+      - npm
 
 subpackages:
   - name: gonewsk-embed-minilm
