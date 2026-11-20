@@ -6,3 +6,4 @@ gonewsk-linux-amd64
 results.jsonl
 /vendor/
 sbom-*.spdx.json
+os/newsk.rsa

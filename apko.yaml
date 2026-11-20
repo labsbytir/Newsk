@@ -28,3 +28,8 @@ environment:
   BATCH_MB: "50"
   LOOP: "0"
   SCRAPE_INTERVAL: 1h
+annotations:
+  org.opencontainers.image.title: "Newsk"
+  org.opencontainers.image.description: "Newsk OS flavor appliance - headless news scraper by tir labs inc."
+  org.opencontainers.image.vendor: "tir labs inc."
+  org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"

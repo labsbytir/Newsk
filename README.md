@@ -44,8 +44,8 @@ SOURCES_CSV=sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./gonewsk
 Or run the whole thing in a container:
 
 ```sh
-podman load -i gonewsk-image.tar
-podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data/results.jsonl gonewsk:test
+podman load -i newsk.tar
+podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data/results.jsonl newsk:latest
 ```
 
 ## What it does
@@ -100,7 +100,7 @@ On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
 | `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 (quantized ONNX, ~300MB) | pglite + pgvector |
 
 ```sh
-GO_NEWSK_FIRST_BOOT=1 podman run --rm gonewsk:test
+GO_NEWSK_FIRST_BOOT=1 podman run --rm newsk:latest
 # pick 1-4 at the prompt
 ```
 
@@ -140,7 +140,7 @@ The base image excludes all embedding packs. On any Linux host with podman:
 ```sh
 git clone https://github.com/labsbytir/GoNewsk.git && cd GoNewsk
 # build tools: podman, melange, apko (see scripts/build-image.sh)
-./scripts/build-image.sh            # builds base image (no embedding models)
+./scripts/build-image.sh            # builds Newsk base image (no embedding models)
 podman load -i gonewsk.tar
 podman run -d --name gonewsk \
   -v "$PWD:/data" \
@@ -158,8 +158,8 @@ The image is not on GHCR yet. To register it from any host with the image loaded
 
 ```sh
 podman login ghcr.io   # token needs packages:write
-PUSH=1 TAG=ghcr.io/labsbytir/gonewsk:v0.1.1 ./scripts/build-image.sh
-# then elsewhere: podman pull ghcr.io/labsbytir/gonewsk:v0.1.1
+PUSH=1 TAG=ghcr.io/labsbytir/newsk:v0.1.1 ./scripts/build-image.sh
+# then elsewhere: podman pull ghcr.io/labsbytir/newsk:v0.1.1
 ```
 
 ## Build from source
