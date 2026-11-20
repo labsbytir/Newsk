@@ -133,6 +133,35 @@ LOOP=1 SCRAPE_INTERVAL=30m \
   ./gonewsk
 ```
 
+## Scrape on a remote machine (base image, no embedding)
+
+The base image excludes all embedding packs. On any Linux host with podman:
+
+```sh
+git clone https://github.com/labsbytir/GoNewsk.git && cd GoNewsk
+# build tools: podman, melange, apko (see scripts/build-image.sh)
+./scripts/build-image.sh            # builds base image (no embedding models)
+podman load -i gonewsk.tar
+podman run -d --name gonewsk \
+  -v "$PWD:/data" \
+  -e SOURCES_CSV=/data/sources.csv \
+  -e OUTPUT=/data/results.jsonl \
+  -e RECONCILED=/data/reconciled.jsonl \
+  gonewsk:latest
+```
+
+Or pull the prebuilt tar from the GitHub release and `podman load` it — no build needed.
+
+## Registry (GHCR)
+
+The image is not on GHCR yet. To register it from any host with the image loaded:
+
+```sh
+podman login ghcr.io   # token needs packages:write
+PUSH=1 TAG=ghcr.io/labsbytir/gonewsk:v0.1.1 ./scripts/build-image.sh
+# then elsewhere: podman pull ghcr.io/labsbytir/gonewsk:v0.1.1
+```
+
 ## Build from source
 
 ```sh

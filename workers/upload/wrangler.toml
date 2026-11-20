@@ -4,7 +4,7 @@ compatibility_date = "2026-11-20"
 
 [[kv_namespaces]]
 binding = "API_KEYS"
-id = ""
+id = "121952d50f354c8e9df8a1fb45c855b2"
 
 [[r2_buckets]]
 binding = "DATA_BUCKET"

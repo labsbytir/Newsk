@@ -15,3 +15,10 @@ melange build melange.yaml --arch "$ARCHS" --signing-key "$KEY"
 apko build apko.yaml "$TAG" "$OUT" \
   --repository-append packages --keyring-append melange.rsa.pub --arch "$ARCHS"
 echo "Built $OUT ($TAG)"
+
+# Push to GHCR (needs `podman login ghcr.io` with packages:write).
+if [ "${PUSH:-0}" = "1" ]; then
+  podman load -i "$OUT"
+  podman push "$TAG" "ghcr.io/labsbytir/gonewsk:${TAG##*:}"
+  echo "Pushed ghcr.io/labsbytir/gonewsk:${TAG##*:}"
+fi
