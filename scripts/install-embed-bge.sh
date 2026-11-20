@@ -2,6 +2,16 @@
 # gonewsk-install-embed-bge - wire up BAAI/bge-small-en-v1.5 + pglite/pgvector
 set -e
 
+# --- low-memory guard ---
+# Low-memory guard: pglite init needs ~2G. Override with FORCE_INSTALL=1.
+if [ -z "$FORCE_INSTALL" ] && [ -r /proc/meminfo ]; then
+  MEM_KB=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+  if [ -n "$MEM_KB" ] && [ "$MEM_KB" -lt 1800000 ]; then
+    echo "Low memory ($((MEM_KB / 1024)) MB available, need ~2000 MB for pglite init." >&2
+    echo "Set FORCE_INSTALL=1 to install anyway (server may OOM)." >&2
+    exit 1
+  fi
+fi
 MODEL_DIR="/opt/gonewsk/embedding/bge-small-en-v1.5"
 
 echo "Model weights: $MODEL_DIR"
