@@ -12,12 +12,12 @@ if [ ! -f "$MODEL_DIR/package.json" ]; then
 fi
 if [ ! -d "$MODEL_DIR/node_modules/@electric-sql/pglite" ]; then
   echo "Installing pglite + pgvector extension..."
-  (cd "$MODEL_DIR" && npm install --no-audit --no-fund @electric-sql/pglite)
+  (cd "$MODEL_DIR" && npm install --no-audit --no-fund @electric-sql/pglite @electric-sql/pglite-pgvector)
 fi
 
 echo "Enable pgvector in pglite via:"
 echo "  import { PGlite } from '@electric-sql/pglite';"
-echo "  import { vector } from '@electric-sql/pglite/vector';"
+echo "  import { vector } from '@electric-sql/pglite-pgvector';"
 echo "  const db = new PGlite({ extensions: { vector } });"
 echo "  await db.exec('CREATE EXTENSION vector;');"
 echo "Snowflake/snowflake-arctic-embed-m-v2.0 embedding pack ready (quantized ONNX, dims: 768)."
