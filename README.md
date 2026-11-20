@@ -1,14 +1,26 @@
 # GoNewsk
 
+![banner](./assets/banner.png)
+
+[![Go](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go)](https://go.dev)
+[![Lightpanda](https://img.shields.io/badge/Lightpanda-1.0.4-orange)](https://github.com/lightpanda-io/browser)
+[![Wolfi](https://img.shields.io/badge/Wolfi-Chainguard-blue)](https://www.chainguard.dev)
+[![melange](https://img.shields.io/badge/melange-apko-green)](https://github.com/chainguard-dev/melange)
+[![chromedp](https://img.shields.io/badge/chromedp-CDP-purple)](https://github.com/chromedp/chromedp)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
 > The world's media coverage in data.
 
-A headless news scraper that turns the MediaCloud directory (28k+ sources) into structured
-JSON. Built on [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than
-Chrome), packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
+A headless news scraper that turns a curated list of news sources into structured JSON.
+The seed catalog comes from [NewskList](https://github.com/labsbytir/NewskList) (28k+
+MediaCloud sources) and is then extended by hand. Built on
+[Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than Chrome),
+packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
 and tRPC.
 
 Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
-Built for use by [tirPLM](https://github.com/labsbytir) (powerful little machines).
+Built by: tir labs inc.
+Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes into small machines.
 
 ## Quick start
 
@@ -38,16 +50,25 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 
 ## What it does
 
-- Reads a CSV of sources (see [NewskList](https://github.com/labsbytir/NewskList)).
-- Drives Lightpanda over CDP (chromedp) to fetch each homepage.
+- Reads a curated CSV of sources (seeded from NewskList, then added to by hand).
+- Drives Lightpanda over CDP (chromedp) to fetch each source's homepage.
 - Writes one JSON line per source: `{ url, title, text, fetched }`.
 - Serves the collected data over four APIs (below).
+
+## Proxy
+
+Two providers supported. Pick one via env:
+
+- **Decodo** (default): set `PROXY_USERNAME`/`PROXY_PASSWORD` (leave as `USERNAME`/`PASSWORD` to disable).
+- **Bright Data**: set `BRIGHTDATA_API_KEY`/`BRIGHTDATA_API_TOKEN` for SDK access, or `BRIGHTDATA_CUSTOMER`+`BRIGHTDATA_ZONE`+`BRIGHTDATA_PASSWORD` (or `BRIGHTDATA_CDP_URL`) to route CDP through Bright Data's Browser API.
+
+Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/scrape.sh`, `examples/webshare.py`.
 
 ## Configuration
 
 | Env var | Default | Notes |
 |---|---|---|
-| `SOURCES_CSV` | `sources.csv` | Input catalog |
+| `SOURCES_CSV` | `sources.csv` | Input catalog (curated) |
 | `OUTPUT` | `results.jsonl` | Output path |
 | `LIGHTPANDA_CDP` | `ws://127.0.0.1:9222` | Lightpanda CDP URL |
 | `PROXY_HOST` / `PROXY_PORT` | `isp.decodo.com` / `10000` | Proxy host/port |
@@ -65,6 +86,52 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 ## Container manager
 
 See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
+
+## Embedding packs (first boot)
+
+Four containers in total — one base plus three optional embedding packs.
+On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
+
+| Pack | Model | Vector DB |
+|---|---|---|
+| `none` (base) | — | — |
+| `minilm` | all-MiniLM-L6-v2 | postgresql + pgvector |
+| `bge` | BAAI/bge-small-en-v1.5 | postgresql + pgvector |
+| `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 | postgresql + pgvector |
+
+```sh
+GO_NEWSK_FIRST_BOOT=1 podman run --rm gonewsk:test
+# pick 1-4 at the prompt
+```
+
+Each pack installs `python3.13`, `sentence-transformers`, `postgresql-16`, `pgvector-16`
+and downloads the model weights. pgvector is enabled via `CREATE EXTENSION IF NOT EXISTS vector;`.
+(pglite, the WASM Postgres, can be added via npm if preferred.)
+
+```sh
+# Install a pack manually after boot:
+apk add --no-cache gonewsk-embed-minilm
+gonewsk-install-embed-minilm
+```
+
+## Platform (Cloudflare Workers)
+
+- `workers/upload/` — API-key-gated upload endpoint. Validates keys against a KV store, accepts batched JSONL chunks (<90MB each due to Worker limits), and writes them to an R2 bucket. S3/R2 credentials live in Cloudflare secrets, never in the container.
+- `workers/verify/` — Verification/quarantine worker. Consumes uploads, validates JSONL, scans for PII, routes clean records to `verified/` and suspicious ones to `quarantined/`.
+- `embedding/` — Python container that reads `verified/` JSONL, embeds title+text with a small sentence-transformers model, and writes embedding JSONL.
+
+See each worker's `wrangler.toml` for bindings (KV namespace, R2 bucket, Queue).
+
+## Batch & continuous mode
+
+The container reconciles (dedup, normalize) before uploading, splits the output into chunks, and posts each chunk to the upload Worker with an `x-api-key`. Run continuously with `LOOP=1 SCRAPE_INTERVAL=1h`.
+
+```sh
+LOOP=1 SCRAPE_INTERVAL=30m \
+  UPLOAD_URL=https://gonewsk-upload.example.com \
+  API_KEY=gk_... \
+  ./gonewsk
+```
 
 ## Build from source
 
