@@ -1,4 +1,4 @@
-# News Data
+# Newsk Data
 Worldwide directory of news media websites, updated weekly.
 
 Weekly Datasets Available
