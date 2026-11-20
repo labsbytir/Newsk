@@ -1,0 +1,38 @@
+# Newsk Full — Lite + JWM desktop + EmDash editor + Harper + icons + wallpapers.
+# Requires the emdash + emdash-harper APKs (built from labsbytir/EmDash)
+# in the local packages dir passed via --repository-append.
+contents:
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    - melange.rsa.pub
+  repositories:
+    - https://packages.wolfi.dev/os
+  packages:
+    - wolfi-base
+    - ca-certificates-bundle
+    - nodejs-24
+    - npm
+    - xorg-server
+    - jwm
+    - emdash
+    - emdash-harper
+    - gonewsk
+    - gonewsk-embed-minilm
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+  run-as: nonroot
+
+entrypoint:
+  command: /usr/bin/jwm
+
+annotations:
+  org.opencontainers.image.title: "Newsk Full"
+  org.opencontainers.image.description: "Newsk Full: JWM desktop + EmDash + Harper + scraper + embeddings. tir labs inc."
+  org.opencontainers.image.vendor: "tir labs inc."
+  org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"

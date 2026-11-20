@@ -20,6 +20,7 @@ and tRPC.
 
 Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
 Built by: tir labs inc.
+Creator & contributor: [github.com/pennytir](https://github.com/pennytir)
 Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes into small machines.
 
 ## Quick start

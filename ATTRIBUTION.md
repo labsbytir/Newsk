@@ -1,21 +1,23 @@
-# Attribution
+# Attribution — Newsk / GoNewsk
 
-GoNewsk builds on the following projects. Licenses are reproduced in `licenses/`.
+Owner: **tir labs inc.**
+Creator & contributor: **github.com/pennytir**
+
+Upstream projects and their licenses (full texts in `licenses/`):
 
 | Project | License | Homepage |
 |---|---|---|
-| Lightpanda browser | Apache-2.0 | https://github.com/lightpanda-io/browser |
-| Wolfi (Chainguard) | Apache-2.0 | https://github.com/wolfi-dev |
+| Lightpanda browser | AGPL-3.0-only | https://github.com/lightpanda-io/browser |
+| chromedp | MIT | https://github.com/chromedp/chromedp |
+| Go toolchain | BSD-3-Clause | https://go.dev |
+| Wolfi (Chainguard) | Apache-2.0 (recipes) | https://github.com/wolfi-dev/os |
 | melange | Apache-2.0 | https://github.com/chainguard-dev/melange |
 | apko | Apache-2.0 | https://github.com/chainguard-dev/apko |
-| chromedp | MIT | https://github.com/chromedp/chromedp |
-| Go | BSD-3-Clause | https://go.dev |
-| Decodo (proxy) | — | https://decodo.com |
-| Webshare | — | https://webshare.io |
-| Bright Data | — | https://brightdata.com |
+| JWM (Joe's Window Manager) | MIT | https://github.com/joewing/jwm |
+| Harper | Apache-2.0 | https://github.com/automattic/harper |
+| PGlite (+ pgvector ext) | Apache-2.0 | https://github.com/electric-sql/pglite |
+| sentence-transformers | Apache-2.0 | https://github.com/huggingface/sentence-transformers |
+| Lucide icons | ISC | https://github.com/lucide-icons/lucide |
+| xorg-server | MIT | https://www.x.org |
 
-## Logos
-
-- Lightpanda: https://github.com/lightpanda-io/browser
-- Wolfi/Chainguard: https://www.chainguard.dev
-- chromedp: https://github.com/chromedp/chromedp
+Service providers (terms, not OSS): Decodo, Webshare, Bright Data, Pexels/Wikimedia (per-image credits in `os/full/wallpapers/attribution.json`).
