@@ -61,10 +61,25 @@ func main() {
 
 	runOnce := func() error {
 		m := metrics.New()
-		d := metrics.Start(m, cfg.plain, cfg.jsonMetrics)
-		defer d.Stop()
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		if !cfg.plain && !cfg.jsonMetrics {
+			tui := &metrics.TUI{}
+			go func() {
+				// §9 dual rendering: full-screen when TTY, line view otherwise.
+				if err := tui.Run(m, cancel); err != nil {
+					d := metrics.Start(m, true, false)
+					defer d.Stop()
+					<-ctx.Done()
+				}
+			}()
+			_ = ctx
+		} else {
+			d := metrics.Start(m, cfg.plain, cfg.jsonMetrics)
+			defer d.Stop()
+		}
 		log.Printf("scraping %s -> %s", cfg.sourcesCSV, cfg.output)
-		if err := scrapeFile(cfg.cdpURL, cfg.sourcesCSV, cfg.output, m); err != nil {
+		if err := scrapeFile(ctx, cfg.cdpURL, cfg.sourcesCSV, cfg.output, m); err != nil {
 			return err
 		}
 
@@ -101,7 +116,7 @@ func main() {
 	}
 }
 
-func scrapeFile(cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
+func scrapeFile(parent context.Context, cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
 	f, err := os.Open(sourcesCSV)
 	if err != nil {
 		return err
@@ -120,7 +135,7 @@ func scrapeFile(cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
 	defer out.Close()
 	enc := json.NewEncoder(out)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+	ctx, cancel := context.WithTimeout(parent, 30*time.Minute)
 	defer cancel()
 
 	for i, row := range rows {
@@ -132,15 +147,23 @@ func scrapeFile(cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
 			return ctx.Err()
 		default:
 		}
+		start := time.Now()
 		res, err := scraper.Run(ctx, cdpURL, row[1])
+		ms := time.Since(start).Milliseconds()
 		if err != nil {
 			m.AddFail(row[1] + ": " + err.Error())
+			m.AddRow(metrics.Row{URL: row[1], Status: "fail", MS: ms})
 			log.Printf("err %s: %v", row[1], err)
 			continue
 		}
 		if err := enc.Encode(res); err != nil {
 			return err
 		}
+		status := "ok"
+		if ms > 10000 {
+			status = "slow"
+		}
+		m.AddRow(metrics.Row{URL: row[1], Status: status, MS: ms, Title: res.Title})
 		m.AddOK(int64(len(res.Text)))
 		m.Sample(1)
 		log.Printf("[%d/%d] %s", i, len(rows), res.Title)

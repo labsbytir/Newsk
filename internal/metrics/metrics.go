@@ -1,5 +1,6 @@
-// Package metrics tracks scrape + inference usage and renders a
-// clig.dev-friendly live view: stderr only, plain when piped.
+// Package metrics tracks scrape + inference usage and feeds both the
+// line dashboard (clig.dev-friendly) and the full-screen Dashboard
+// archetype (monospace-design-tui §11.1).
 package metrics
 
 import (
@@ -21,14 +22,32 @@ type Counters struct {
 	ProxyRequests int64
 }
 
+// Row is one dashboard table entry.
+type Row struct {
+	URL    string
+	Status string // ok | slow | fail
+	MS     int64
+	Title  string
+}
+
 type Metrics struct {
 	mu     sync.Mutex
 	c      Counters
 	rates  []float64 // pages/sec samples for sparkline
 	errors []string  // recent error tail
+	rows   []Row     // table ring, cap 200
 }
 
 func New() *Metrics { return &Metrics{c: Counters{Started: time.Now()}} }
+
+func (m *Metrics) AddRow(r Row) {
+	m.mu.Lock()
+	m.rows = append(m.rows, r)
+	if len(m.rows) > 200 {
+		m.rows = m.rows[len(m.rows)-200:]
+	}
+	m.mu.Unlock()
+}
 
 func (m *Metrics) AddOK(nbytes int64) {
 	m.mu.Lock()
@@ -75,6 +94,7 @@ type Snapshot struct {
 	Elapsed  float64  `json:"elapsed_s"`
 	PagesSec float64  `json:"pages_sec"`
 	Recent   []string `json:"recent_errors"`
+	Rows     []Row    `json:"rows,omitempty"`
 	Spark    []float64 `json:"sparkline,omitempty"`
 }
 
@@ -89,6 +109,7 @@ func (m *Metrics) Snap() Snapshot {
 	return Snapshot{
 		Counters: m.c, Elapsed: el, PagesSec: pps,
 		Recent: append([]string(nil), m.errors...),
+		Rows:   append([]Row(nil), m.rows...),
 		Spark:  append([]float64(nil), m.rates...),
 	}
 }
