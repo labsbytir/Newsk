@@ -23,7 +23,7 @@
     "feed_url": {
       "type": ["string", "null"],
       "format": "uri",
-      "description": "Optional RSS/Atom feed URL for scrapers."
+      "description": "Optional RSS/Atom feed URL for collectors."
     },
     "country": {
       "type": "string",
@@ -79,11 +79,11 @@
     },
     "timezone": {
       "type": ["string", "null"],
-      "description": "IANA timezone for the source's local scrape time, e.g. America/New_York."
+      "description": "IANA timezone for the source's local collect time, e.g. America/New_York."
     },
-    "local_scrape_time": {
+    "local_collect_time": {
       "type": ["string", "null"],
-      "description": "Local time to scrape this source, HH:MM. Defaults to 06:00."
+      "description": "Local time to collect this source, HH:MM. Defaults to 06:00."
     },
     "updated_at": {
       "type": "string",

@@ -105,7 +105,7 @@ def main() -> int:
             "ownership_structure": None,
             "year_founded": None,
             "timezone": None,
-            "local_scrape_time": None,
+            "local_collect_time": None,
             "last_verified": None,
             "notes": "",
         }
