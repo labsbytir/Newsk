@@ -95,16 +95,16 @@ On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
 | Pack | Model | Vector DB |
 |---|---|---|
 | `none` (base) | — | — |
-| `minilm` | all-MiniLM-L6-v2 | postgresql + pgvector |
-| `bge` | BAAI/bge-small-en-v1.5 | postgresql + pgvector |
-| `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 | postgresql + pgvector |
+| `minilm` | all-MiniLM-L6-v2 | pglite + pgvector |
+| `bge` | BAAI/bge-small-en-v1.5 | pglite + pgvector |
+| `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 (quantized ONNX, ~300MB) | pglite + pgvector |
 
 ```sh
 GO_NEWSK_FIRST_BOOT=1 podman run --rm gonewsk:test
 # pick 1-4 at the prompt
 ```
 
-Each pack installs `python3.13`, `sentence-transformers`, `postgresql-16`, `pgvector-16`
+Each pack installs `nodejs-24`, `npm`, `@electric-sql/pglite` + `@electric-sql/pglite/vector`
 and downloads the model weights. pgvector is enabled via `CREATE EXTENSION IF NOT EXISTS vector;`.
 (pglite, the WASM Postgres, can be added via npm if preferred.)
 

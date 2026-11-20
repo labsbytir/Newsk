@@ -2,15 +2,15 @@
 # gonewsk-first-boot - offered on first container boot.
 # User picks which embedding package to install on top of the base image.
 # Base (no embedding) is always available; the three embedding packs add
-# a sentence-transformers model + postgresql + pgvector.
+# a sentence-transformers model + pglite + pgvector.
 
 set -e
 
 echo "GoNewsk first boot - choose an embedding pack:"
 echo "  1) none    - base scraper only (no embedding)"
-echo "  2) minilm  - all-MiniLM-L6-v2 + postgresql + pgvector"
-echo "  3) bge     - BAAI/bge-small-en-v1.5 + postgresql + pgvector"
-echo "  4) snowflake - Snowflake/snowflake-arctic-embed-m-v2.0 + postgresql + pgvector"
+echo "  2) minilm  - all-MiniLM-L6-v2 + pglite + pgvector"
+echo "  3) bge     - BAAI/bge-small-en-v1.5 + pglite + pgvector"
+echo "  4) snowflake - Snowflake/snowflake-arctic-embed-m-v2.0 + pglite + pgvector"
 echo ""
 read -r -p "Choice [1-4]: " choice
 
