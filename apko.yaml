@@ -18,7 +18,7 @@ accounts:
   run-as: nonroot
 
 entrypoint:
-  command: /usr/bin/gonewsk
+  command: /usr/bin/entrypoint.sh
 
 environment:
   LIGHTPANDA_CDP: "ws://127.0.0.1:9222"

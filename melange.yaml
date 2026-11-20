@@ -29,8 +29,9 @@ pipeline:
   - runs: |
       mkdir -p ${{targets.contextdir}}/usr/bin
       # Pinned Lightpanda release; bump alongside package.version (see update-packages.yml)
-      # Asset arch matches melange arch names (x86_64, aarch64).
       wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
       chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
+      cp entrypoint.sh ${{targets.contextdir}}/usr/bin/entrypoint.sh
+      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh
 
   - uses: strip

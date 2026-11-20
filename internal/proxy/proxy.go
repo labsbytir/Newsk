@@ -36,6 +36,14 @@ func (c Config) URL() string {
 	return u.String()
 }
 
+// LightpandaArgs returns CLI flags to pass to `lightpanda serve` for this proxy.
+func (c Config) LightpandaArgs() []string {
+	if pu := c.URL(); pu != "" {
+		return []string{"--http-proxy", pu}
+	}
+	return nil
+}
+
 func envOr(k, def string) string {
 	if v := os.Getenv(k); v != "" {
 		return v
