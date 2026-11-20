@@ -1,0 +1,20 @@
+{
+  "id": "propublica",
+  "name": "ProPublica",
+  "url": "https://www.propublica.org/",
+  "feed_url": "https://www.propublica.org/feeds/rss",
+  "country": "US",
+  "language": "en",
+  "type": "independent",
+  "description": "An independent, nonprofit newsroom that produces investigative journalism in the public interest.",
+  "ownership_structure": "Nonprofit news organization",
+  "year_founded": 2007,
+  "founders": ["Paul Steiger", "Stephen Engelberg", "Richard Tofel"],
+  "name_changes": [],
+  "topics": ["investigative journalism", "accountability", "public policy"],
+  "updated_at": "2026-11-15",
+  "last_verified": "2026-11-15",
+  "timezone": "America/New_York",
+  "local_scrape_time": "06:00",
+  "notes": ""
+}
