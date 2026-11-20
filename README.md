@@ -56,19 +56,6 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 - Writes one JSON line per source: `{ url, title, text, fetched }`.
 - Serves the collected data over four APIs (below).
 
-## Document sanitizing (Dangerzone)
-
-Scraped document attachments (PDF/Office/images) can be sanitized with
-[Dangerzone](https://dangerzone.rocks). It runs on the **host**, not in the image:
-it needs its own container runtime and ships `.deb`/`.rpm` for Debian/Fedora/Ubuntu
-([supported platforms](https://docs.dangerzone.rocks/latest/reference/supported-platforms/)).
-
-```sh
-./tools/dangerzone-convert.sh ./docs-in ./docs-clean   # skips cleanly if not installed
-```
-
-Pairs with `workers/verify`: route quarantined attachments through this before upload.
-
 ## Proxy
 
 Two providers supported. Pick one via env:
