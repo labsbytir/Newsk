@@ -1,0 +1,36 @@
+package:
+  name: gonewsk
+  version: 0.1.0
+  epoch: 0
+  description: "GoNewsk: headless news scraper powered by Lightpanda"
+  copyright:
+    - license: MIT
+
+environment:
+  contents:
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    repositories:
+      - https://packages.wolfi.dev/os
+    packages:
+      - build-base
+      - go
+      - ca-certificates-bundle
+      - busybox
+      - wget
+
+pipeline:
+  - uses: go/build
+    with:
+      packages: .
+      output: gonewsk
+      ldflags: "-s -w"
+
+  - runs: |
+      mkdir -p ${{targets.contextdir}}/usr/bin
+      # Pinned Lightpanda release; bump alongside package.version (see update-packages.yml)
+      # Asset arch matches melange arch names (x86_64, aarch64).
+      wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
+      chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
+
+  - uses: strip
