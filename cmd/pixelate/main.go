@@ -49,6 +49,8 @@ func parseHex(s string) (color.RGBA, error) {
 	}
 	return color.RGBA{uint8(v >> 16), uint8(v >> 8), uint8(v), 255}, nil
 }
+
+func closestColor(c color.Color, pal []color.RGBA) color.RGBA {
 	r1, g1, b1, _ := c.RGBA()
 	minDist := math.MaxFloat64
 	var best color.RGBA
