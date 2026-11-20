@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/labsbytir/GoNewsk/internal/metrics"
 	"github.com/labsbytir/GoNewsk/internal/proxy"
 	"github.com/labsbytir/GoNewsk/internal/reconcile"
 	"github.com/labsbytir/GoNewsk/internal/scraper"
@@ -28,6 +29,8 @@ type config struct {
 	loop          bool
 	interval      time.Duration
 	brightData    bool
+	plain       bool
+	jsonMetrics bool
 }
 
 func main() {
@@ -42,6 +45,8 @@ func main() {
 	flag.BoolVar(&cfg.loop, "loop", envOr("LOOP", "") == "1", "Continuous scrape loop")
 	flag.DurationVar(&cfg.interval, "interval", envOrDuration("SCRAPE_INTERVAL", 1*time.Hour), "Loop interval")
 	flag.BoolVar(&cfg.brightData, "bright-data", envOr("BRIGHT_DATA", "") == "1", "Use Bright Data CDP URL builder")
+	flag.BoolVar(&cfg.plain, "plain", false, "Plain log output (no live dashboard)")
+	flag.BoolVar(&cfg.jsonMetrics, "json", false, "Machine-readable metric snapshots on stdout")
 	flag.Parse()
 
 	if cfg.brightData {
@@ -55,8 +60,11 @@ func main() {
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 
 	runOnce := func() error {
+		m := metrics.New()
+		d := metrics.Start(m, cfg.plain, cfg.jsonMetrics)
+		defer d.Stop()
 		log.Printf("scraping %s -> %s", cfg.sourcesCSV, cfg.output)
-		if err := scrapeFile(cfg.cdpURL, cfg.sourcesCSV, cfg.output); err != nil {
+		if err := scrapeFile(cfg.cdpURL, cfg.sourcesCSV, cfg.output, m); err != nil {
 			return err
 		}
 
@@ -93,7 +101,7 @@ func main() {
 	}
 }
 
-func scrapeFile(cdpURL, sourcesCSV, output string) error {
+func scrapeFile(cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
 	f, err := os.Open(sourcesCSV)
 	if err != nil {
 		return err
@@ -126,12 +134,15 @@ func scrapeFile(cdpURL, sourcesCSV, output string) error {
 		}
 		res, err := scraper.Run(ctx, cdpURL, row[1])
 		if err != nil {
+			m.AddFail(row[1] + ": " + err.Error())
 			log.Printf("err %s: %v", row[1], err)
 			continue
 		}
 		if err := enc.Encode(res); err != nil {
 			return err
 		}
+		m.AddOK(int64(len(res.Text)))
+		m.Sample(1)
 		log.Printf("[%d/%d] %s", i, len(rows), res.Title)
 	}
 	return nil
