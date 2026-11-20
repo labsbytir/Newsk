@@ -1,0 +1,36 @@
+package:
+  name: gonewsk
+  version: 0.1.0
+  epoch: 0
+  description: "GoNewsk: headless news scraper powered by Lightpanda"
+  copyright:
+    - license: MIT
+
+environment:
+  contents:
+    packages:
+      - build-base
+      - go
+      - ca-certificates-bundle
+
+pipeline:
+  - uses: go/build
+    with:
+      packages: .
+      output: gonewsk
+      ldflags: "-s -w"
+
+  - runs: |
+      mkdir -p ${{targets.contextdir}}/usr/bin
+      # Fetch Lightpanda headless browser binary (placeholder URL; pin version in production)
+      wget -q https://github.com/lightpanda-io/browser/releases/latest/download/lightpanda-x86_64-linux -O ${{targets.contextdir}}/usr/bin/lightpanda || true
+      chmod +x ${{targets.contextdir}}/usr/bin/lightpanda 2>/dev/null || true
+
+  - uses: strip
+
+subpackages:
+  - name: gonewsk
+    pipeline:
+      - runs: |
+          mkdir -p ${{targets.contextdir}}/usr/bin
+          install -m 0755 gonewsk ${{targets.contextdir}}/usr/bin/gonewsk
