@@ -1,4 +1,4 @@
-// Package metrics tracks scrape + inference usage and feeds both the
+// Package metrics tracks collect + inference usage and feeds both the
 // line dashboard (clig.dev-friendly) and the full-screen Dashboard
 // archetype (monospace-design-tui §11.1).
 package metrics

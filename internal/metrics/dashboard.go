@@ -94,7 +94,7 @@ func (d *Dashboard) render() {
 	if !noColor() {
 		c = "\033[2K\r"
 	}
-	fmt.Fprintf(os.Stderr, "%s[scrape] ok=%d fail=%d %.1f/s | %s\n[infer] calls=%d tokens=%d | [proxy] req=%d\n",
+	fmt.Fprintf(os.Stderr, "%s[collect] ok=%d fail=%d %.1f/s | %s\n[infer] calls=%d tokens=%d | [proxy] req=%d\n",
 		c, s.PagesOK, s.PagesFail, s.PagesSec, sparkline(s.Spark),
 		s.InferCalls, s.InferTokens, s.ProxyRequests)
 	for _, e := range s.Recent {

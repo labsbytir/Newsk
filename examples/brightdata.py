@@ -1,4 +1,4 @@
-"""Bright Data: scrape a URL via their Browser API (CDP) or SDK.
+"""Bright Data: collect a URL via their Browser API (CDP) or SDK.
 
 Env: BRIGHTDATA_API_KEY (or BRIGHTDATA_API_TOKEN)
 """

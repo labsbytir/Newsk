@@ -1,5 +1,5 @@
 #!/bin/sh
-# Example: run the scraper against one source through the proxy.
+# Example: run the collector against one source through the proxy.
 export PROXY_HOST="${PROXY_HOST:-isp.decodo.com}"
 export PROXY_PORT="${PROXY_PORT:-10000}"
 export PROXY_USERNAME="${PROXY_USERNAME:-USERNAME}"

@@ -23,7 +23,7 @@ func New(endpoint, apiKey string) *Uploader {
 	}
 }
 
-// Upload posts a single chunk. batchID must be unique per scrape run.
+// Upload posts a single chunk. batchID must be unique per collect run.
 func (u *Uploader) Upload(batchID string, chunk Chunk) error {
 	f, err := os.Open(chunk.Path)
 	if err != nil {

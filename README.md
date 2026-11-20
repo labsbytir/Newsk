@@ -11,7 +11,7 @@
 
 > The world's media coverage in data.
 
-A headless news scraper that turns a curated list of news sources into structured JSON.
+A headless news collector that turns a curated list of news sources into structured JSON.
 The seed catalog comes from [NewskList](https://github.com/labsbytir/NewskList) (28k+
 MediaCloud sources) and is then extended by hand. Built on
 [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than Chrome),
@@ -34,7 +34,7 @@ curl -L -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" 
   https://api.github.com/repos/labsbytir/GoNewsk/releases/assets/$ID -o gonewsk
 chmod +x gonewsk
 
-# 2. Start Lightpanda (advertise-host matters when scraper runs in another container)
+# 2. Start Lightpanda (advertise-host matters when collector runs in another container)
 lightpanda serve --host 0.0.0.0 --advertise-host 127.0.0.1 --port 9222 &
 
 # 3. Run
@@ -63,7 +63,7 @@ Two providers supported. Pick one via env:
 - **Decodo** (default): set `PROXY_USERNAME`/`PROXY_PASSWORD` (leave as `USERNAME`/`PASSWORD` to disable).
 - **Bright Data**: set `BRIGHTDATA_API_KEY`/`BRIGHTDATA_API_TOKEN` for SDK access, or `BRIGHTDATA_CUSTOMER`+`BRIGHTDATA_ZONE`+`BRIGHTDATA_PASSWORD` (or `BRIGHTDATA_CDP_URL`) to route CDP through Bright Data's Browser API.
 
-Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/scrape.sh`, `examples/webshare.py`.
+Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/collect.sh`, `examples/webshare.py`.
 
 ## Configuration
 
@@ -86,8 +86,8 @@ Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
 
 ## Flavors (two — same Newsk core)
 
-- **Lite**: headless scraper + MiniLM embeddings + pglite. For Pi/servers.
-- **Full**: Openbox desktop + EmDash + Harper + scraper + embeddings.
+- **Lite**: headless collector + MiniLM embeddings + pglite. For Pi/servers.
+- **Full**: Openbox desktop + EmDash + Harper + collector + embeddings.
 - Flavors live in the core repo: [labsbytir/Newsk](https://github.com/labsbytir/Newsk) (`os/`).
   LXQt is not available in Wolfi, so Full is Openbox-based until the LXQt stack lands.
 
@@ -132,16 +132,16 @@ See each worker's `wrangler.toml` for bindings (KV namespace, R2 bucket, Queue).
 
 ## Batch & continuous mode
 
-The container reconciles (dedup, normalize) before uploading, splits the output into chunks, and posts each chunk to the upload Worker with an `x-api-key`. Run continuously with `LOOP=1 SCRAPE_INTERVAL=1h`.
+The container reconciles (dedup, normalize) before uploading, splits the output into chunks, and posts each chunk to the upload Worker with an `x-api-key`. Run continuously with `LOOP=1 COLLECT_INTERVAL=1h` (`SCRAPE_INTERVAL` still honored as a legacy fallback).
 
 ```sh
-LOOP=1 SCRAPE_INTERVAL=30m \
+LOOP=1 COLLECT_INTERVAL=30m \
   UPLOAD_URL=https://gonewsk-upload.example.com \
   API_KEY=gk_... \
   ./gonewsk
 ```
 
-## Scrape on a remote machine (base image, no embedding)
+## Collect on a remote machine (base image, no embedding)
 
 The base image excludes all embedding packs. On any Linux host with podman:
 

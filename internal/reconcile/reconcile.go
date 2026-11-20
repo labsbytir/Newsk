@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Result mirrors the scraper output line.
+// Result mirrors the collector output line.
 type Result struct {
 	URL     string `json:"url"`
 	Title   string `json:"title"`

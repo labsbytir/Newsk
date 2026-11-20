@@ -2,7 +2,7 @@ package:
   name: gonewsk
   version: 0.1.0
   epoch: 0
-  description: "GoNewsk: headless news scraper with reconcile, batch upload, and embedding-ready output"
+  description: "GoNewsk: headless news collector with reconcile, batch upload, and embedding-ready output"
   copyright:
     - license: MIT
 

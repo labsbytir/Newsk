@@ -11,10 +11,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/labsbytir/GoNewsk/internal/collector"
 	"github.com/labsbytir/GoNewsk/internal/metrics"
 	"github.com/labsbytir/GoNewsk/internal/proxy"
 	"github.com/labsbytir/GoNewsk/internal/reconcile"
-	"github.com/labsbytir/GoNewsk/internal/scraper"
 	"github.com/labsbytir/GoNewsk/internal/upload"
 )
 
@@ -42,8 +42,8 @@ func main() {
 	flag.StringVar(&cfg.uploadURL, "upload-url", envOr("UPLOAD_URL", ""), "Cloudflare upload Worker URL (enables upload)")
 	flag.StringVar(&cfg.apiKey, "api-key", envOr("API_KEY", ""), "API key for upload Worker")
 	flag.Int64Var(&cfg.batchMB, "batch-mb", 50, "Max MB per upload chunk")
-	flag.BoolVar(&cfg.loop, "loop", envOr("LOOP", "") == "1", "Continuous scrape loop")
-	flag.DurationVar(&cfg.interval, "interval", envOrDuration("SCRAPE_INTERVAL", 1*time.Hour), "Loop interval")
+	flag.BoolVar(&cfg.loop, "loop", envOr("LOOP", "") == "1", "Continuous collect loop")
+	flag.DurationVar(&cfg.interval, "interval", envOrDurationBoth("COLLECT_INTERVAL", "SCRAPE_INTERVAL", 1*time.Hour), "Loop interval")
 	flag.BoolVar(&cfg.brightData, "bright-data", envOr("BRIGHT_DATA", "") == "1", "Use Bright Data CDP URL builder")
 	flag.BoolVar(&cfg.plain, "plain", false, "Plain log output (no live dashboard)")
 	flag.BoolVar(&cfg.jsonMetrics, "json", false, "Machine-readable metric snapshots on stdout")
@@ -78,8 +78,8 @@ func main() {
 			d := metrics.Start(m, cfg.plain, cfg.jsonMetrics)
 			defer d.Stop()
 		}
-		log.Printf("scraping %s -> %s", cfg.sourcesCSV, cfg.output)
-		if err := scrapeFile(ctx, cfg.cdpURL, cfg.sourcesCSV, cfg.output, m); err != nil {
+		log.Printf("collecting %s -> %s", cfg.sourcesCSV, cfg.output)
+		if err := collectFile(ctx, cfg.cdpURL, cfg.sourcesCSV, cfg.output, m); err != nil {
 			return err
 		}
 
@@ -116,7 +116,7 @@ func main() {
 	}
 }
 
-func scrapeFile(parent context.Context, cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
+func collectFile(parent context.Context, cdpURL, sourcesCSV, output string, m *metrics.Metrics) error {
 	f, err := os.Open(sourcesCSV)
 	if err != nil {
 		return err
@@ -148,7 +148,7 @@ func scrapeFile(parent context.Context, cdpURL, sourcesCSV, output string, m *me
 		default:
 		}
 		start := time.Now()
-		res, err := scraper.Run(ctx, cdpURL, row[1])
+		res, err := collector.Run(ctx, cdpURL, row[1])
 		ms := time.Since(start).Milliseconds()
 		if err != nil {
 			m.AddFail(row[1] + ": " + err.Error())
@@ -202,4 +202,15 @@ func envOrDuration(k string, def time.Duration) time.Duration {
 		}
 	}
 	return def
+}
+
+// envOrDurationBoth prefers the new key but honors the legacy key,
+// so existing LOOP/SCRAPE_INTERVAL deployments keep working.
+func envOrDurationBoth(newKey, legacyKey string, def time.Duration) time.Duration {
+	if v := os.Getenv(newKey); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			return d
+		}
+	}
+	return envOrDuration(legacyKey, def)
 }

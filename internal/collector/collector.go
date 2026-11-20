@@ -1,4 +1,4 @@
-package scraper
+package collector
 
 import (
 	"context"
@@ -29,7 +29,7 @@ func Run(ctx context.Context, cdpURL, target string) (Result, error) {
 		chromedp.Text("body", &text, chromedp.ByQuery),
 	)
 	if err != nil {
-		return Result{}, fmt.Errorf("scrape %s: %w", target, err)
+		return Result{}, fmt.Errorf("collect %s: %w", target, err)
 	}
 	return Result{URL: target, Title: title, Text: text, Fetched: time.Now()}, nil
 }

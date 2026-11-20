@@ -39,7 +39,8 @@ export UPLOAD_URL="${UPLOAD_URL:-}"
 export API_KEY="${API_KEY:-}"
 export BATCH_MB="${BATCH_MB:-50}"
 export LOOP="${LOOP:-0}"
-export SCRAPE_INTERVAL="${SCRAPE_INTERVAL:-1h}"
+export COLLECT_INTERVAL="${COLLECT_INTERVAL:-${SCRAPE_INTERVAL:-1h}}"
+# (SCRAPE_INTERVAL kept as a legacy fallback; set COLLECT_INTERVAL going forward.)
 
 # Optional first-boot embed pack installer.
 if [ "${GO_NEWSK_FIRST_BOOT:-0}" = "1" ] && [ -x /usr/bin/gonewsk-first-boot ]; then
@@ -60,7 +61,7 @@ for i in $(seq 1 30); do
   sleep 1
 done
 
-# Run scraper (+ reconciliation + upload if configured).
+# Run collector (+ reconciliation + upload if configured).
 /usr/bin/gonewsk
 RC=$?
 kill $LP_PID 2>/dev/null || true

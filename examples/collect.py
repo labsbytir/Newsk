@@ -1,4 +1,4 @@
-"""Example: scrape a single URL through the proxy using Lightpanda CDP + chromedp-less HTTP.
+"""Example: collect a single URL through the proxy using Lightpanda CDP + chromedp-less HTTP.
 
 Proxy creds come from env (never committed). Defaults are placeholders.
 """
