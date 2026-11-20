@@ -10,7 +10,8 @@ packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gR
 and tRPC.
 
 Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
-Built for use by [tirPLM](https://github.com/labsbytir) (powerful little machines).
+Built by: tir labs inc.
+Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes into small machines.
 
 ## Quick start
 
