@@ -1,6 +1,7 @@
 packages/
 *.tar
 melange.rsa
+melange-local.rsa*
 gonewsk
 gonewsk-linux-amd64
 results.jsonl
