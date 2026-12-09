@@ -7,4 +7,4 @@ newskos-linux-amd64
 results.jsonl
 /vendor/
 sbom-*.spdx.json
-os/newsk.rsa
+images/newsk.rsa

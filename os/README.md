@@ -12,7 +12,7 @@
 > The world's media coverage in data.
 
 A headless news collector that turns a curated list of news sources into structured JSON.
-The seed catalog comes from [NewskList](https://github.com/labsbytir/NewskList) (28k+
+The seed catalog comes from [NewskData](https://github.com/labsbytir/NewskData) (28k+
 MediaCloud sources) and is then extended by hand. Built on
 [Lightpanda](https://github.com/lightpanda-io/browser) (Zig, ~10x lighter than Chrome),
 packaged on Wolfi Linux with melange + apko, and exposed over REST, JSON-RPC, gRPC
@@ -22,6 +22,21 @@ Experiment By: [github.com/labsbytir](https://github.com/labsbytir)
 Built by: tir labs inc.
 Creator & contributor: [github.com/pennytir](https://github.com/pennytir)
 Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes into small machines.
+
+## Repository layout
+
+`os/` is NewskOS: the collector, its APIs and workers, and the Wolfi image flavors.
+
+| Path | What it is |
+|---|---|
+| `main.go`, `cmd/`, `internal/`, `api/`, `proto/` | collector and its REST, JSON-RPC, gRPC and tRPC surfaces |
+| `workers/`, `embedding/` | Cloudflare upload/verify workers and the embedding service |
+| `scripts/`, `entrypoint.sh` | first boot, embedding packs, image build |
+| `melange*.yaml`, `apko*.yaml` | Wolfi packages and the appliance image |
+| `images/` | apko image flavors: base, Edge, Lite, Full |
+| `pi/` | Raspberry Pi / container-host provisioning |
+| `theme/` | desktop theme (accent colors, Openbox, GTK) |
+| `docs/`, `examples/` | collector docs and examples |
 
 ## Quick start
 
@@ -51,7 +66,7 @@ podman run --rm -v "$PWD:/data" -e SOURCES_CSV=/data/sources.csv -e OUTPUT=/data
 
 ## What it does
 
-- Reads a curated CSV of sources (seeded from NewskList, then added to by hand).
+- Reads a curated CSV of sources (seeded from NewskData, then added to by hand).
 - Drives Lightpanda over CDP (chromedp) to fetch each source's homepage.
 - Writes one JSON line per source: `{ url, title, text, fetched }`.
 - Serves the collected data over four APIs (below).
@@ -84,11 +99,12 @@ Run `go run ./cmd/api` (or the `newskos` binary with `SERVE=1`) to expose:
 - **gRPC / ConnectRPC:** see `proto/newskos.proto` (compiled Go or Rust binary, <15MB)
 - **tRPC:** see `api/trpc.example.ts` (requires a JS runtime in the image)
 
-## Flavors (two — same Newsk core)
+## Flavors (three — same Newsk core)
 
+- **Edge**: bare headless collector, no AI. Smallest runtime.
 - **Lite**: headless collector + MiniLM embeddings + pglite. For Pi/servers.
 - **Full**: Openbox desktop + EmDash + Harper + collector + embeddings.
-- Flavors live in the core repo: [labsbytir/Newsk](https://github.com/labsbytir/Newsk) (`os/`).
+- Flavor definitions live in [`images/`](images/).
   LXQt is not available in Wolfi, so Full is Openbox-based until the LXQt stack lands.
 
 ## Container manager
@@ -146,7 +162,7 @@ LOOP=1 COLLECT_INTERVAL=30m \
 The base image excludes all embedding packs. On any Linux host with podman:
 
 ```sh
-git clone https://github.com/labsbytir/Newsk.git && cd NewskOS
+git clone https://github.com/labsbytir/Newsk.git && cd Newsk/os
 # build tools: podman, melange, apko (see scripts/build-image.sh)
 ./scripts/build-image.sh            # builds Newsk base image (no embedding models)
 podman load -i newskos.tar
@@ -162,12 +178,13 @@ Or pull the prebuilt tar from the GitHub release and `podman load` it — no bui
 
 ## Registry (GHCR)
 
-The image is not on GHCR yet. To register it from any host with the image loaded:
+The appliance image is published under `ghcr.io/labsbytir/newskos`; the shared base image is
+`ghcr.io/labsbytir/newsk`. To push from any host with the image loaded:
 
 ```sh
 podman login ghcr.io   # token needs packages:write
-PUSH=1 TAG=ghcr.io/labsbytir/newsk:v0.1.1 ./scripts/build-image.sh
-# then elsewhere: podman pull ghcr.io/labsbytir/newsk:v0.1.1
+PUSH=1 TAG=ghcr.io/labsbytir/newskos:v0.1.1 ./scripts/build-image.sh
+# then elsewhere: podman pull ghcr.io/labsbytir/newskos:v0.1.1
 ```
 
 ## Build from source
@@ -183,8 +200,8 @@ apko build apko.yaml newskos:latest newskos.tar \
 podman load -i newskos.tar
 ```
 
-Lightpanda is built from source in CI (`.github/workflows/build-lightpanda.yml`); the
-melange pipeline pins a released binary (bumped by `update-packages.yml`).
+Lightpanda is built from source in CI (`.github/workflows/newskos-build-lightpanda.yml`); the
+melange pipeline pins a released binary (bumped by `newskos-update-packages.yml`).
 
 ## License
 

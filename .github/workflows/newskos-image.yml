@@ -26,5 +26,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: newskos-image
-          path: os/newsk.tar
+          path: os/newskos.tar
           retention-days: 7

@@ -4,7 +4,7 @@
   "description": "NewskOS headless news collector powered by Lightpanda",
   "bin": { "newskos": "bin/newskos.js" },
   "scripts": { "postinstall": "node scripts/install.js" },
-  "repository": { "type": "git", "url": "https://github.com/labsbytir/Newsk.git" },
+  "repository": { "type": "git", "url": "https://github.com/labsbytir/Newsk.git", "directory": "os" },
   "license": "MIT",
   "keywords": ["collector", "news", "lightpanda", "headless"],
   "files": ["bin/", "scripts/install.js", "README.md", "LICENSE"],
