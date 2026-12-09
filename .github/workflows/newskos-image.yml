@@ -1,0 +1,30 @@
+name: NewskOS image (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag (e.g. newskos:v0.1.1)"
+        required: true
+        default: "newskos:latest"
+
+# Runs ONLY on a self-hosted runner with podman + melange + apko installed.
+# GitHub-hosted runners cannot run melange builds (no privileged containers).
+jobs:
+  image:
+    runs-on: [self-hosted, linux]
+    defaults:
+      run:
+        working-directory: os
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: ./scripts/build-image.sh
+        env:
+          TAG: ${{ inputs.tag }}
+      - name: Upload image tar
+        uses: actions/upload-artifact@v7
+        with:
+          name: newskos-image
+          path: os/newskos.tar
+          retention-days: 7

@@ -1,0 +1,47 @@
+package:
+  name: newskos
+  version: 0.1.0
+  epoch: 0
+  description: "NewskOS: headless news collector with reconcile, batch upload, and embedding-ready output"
+  copyright:
+    - license: MIT
+
+environment:
+  contents:
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    repositories:
+      - https://packages.wolfi.dev/os
+    packages:
+      - build-base
+      - go
+      - ca-certificates-bundle
+      - busybox
+      - wget
+      - nodejs-24
+      - npm
+
+pipeline:
+  - uses: go/build
+    with:
+      packages: .
+      output: newskos
+      ldflags: "-s -w"
+
+  - uses: go/build
+    with:
+      packages: ./cmd/resolve-proxy
+      output: resolve-proxy
+      ldflags: "-s -w"
+
+  - runs: |
+      mkdir -p ${{targets.contextdir}}/usr/bin
+      # Pinned Lightpanda release; bump alongside package.version (see newskos-update-packages.yml)
+      wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
+      chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
+      cp entrypoint.sh ${{targets.contextdir}}/usr/bin/entrypoint.sh
+      cp /home/build/scripts/first-boot.sh ${{targets.contextdir}}/usr/bin/newskos-first-boot
+      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh ${{targets.contextdir}}/usr/bin/newskos-first-boot
+      if [ -f resolve-proxy ]; then install -m 0755 resolve-proxy ${{targets.contextdir}}/usr/bin/resolve-proxy; fi
+
+  - uses: strip

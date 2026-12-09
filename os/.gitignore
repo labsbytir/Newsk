@@ -1,0 +1,10 @@
+packages/
+*.tar
+melange.rsa
+melange-local.rsa*
+newskos
+newskos-linux-amd64
+results.jsonl
+/vendor/
+sbom-*.spdx.json
+images/newsk.rsa
