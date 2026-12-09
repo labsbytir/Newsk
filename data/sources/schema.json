@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "News publication source entry",
+  "description": "One object per news publication in the weekly source list. Bulk-imported entries may leave enrichment fields null until researched.",
+  "type": "object",
+  "required": [
+    "id", "name", "url", "country", "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable slug/key for the publication: domain slug plus country suffix (e.g. bbc-com--us). Never changes."
+    },
+    "name": {
+      "type": "string",
+      "description": "Publication name (domain for bulk imports until researched)."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Homepage or link to the publication (the link in your source list)."
+    },
+    "feed_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "Optional RSS/Atom feed URL for collectors."
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO-3166-1 alpha-2 country code, e.g. US, GB, FR."
+    },
+    "language": {
+      "type": ["string", "null"],
+      "description": "Primary language code, e.g. en, es, fr. Null until researched."
+    },
+    "type": {
+      "type": ["string", "null"],
+      "enum": ["state-sponsored", "independent", "mixed", null],
+      "description": "State-sponsored, independent, or mixed ownership/control. Null until researched."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Short description of the publication. Null until researched."
+    },
+    "ownership_structure": {
+      "type": ["string", "null"],
+      "description": "Who owns or controls the publication (company, group, state, etc.). Null until researched."
+    },
+    "year_founded": {
+      "type": ["integer", "null"],
+      "description": "Year the publication was founded. Null until researched."
+    },
+    "founders": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Founder names. Empty until researched."
+    },
+    "name_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "year"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "year": { "type": "integer" }
+        }
+      },
+      "description": "Historical name changes, each with from, to, and year."
+    },
+    "topics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Topics covered by the publication. Empty until researched."
+    },
+    "story_count": {
+      "type": ["integer", "null"],
+      "description": "Story count from the bulk import file, when available."
+    },
+    "timezone": {
+      "type": ["string", "null"],
+      "description": "IANA timezone for the source's local collect time, e.g. America/New_York."
+    },
+    "local_collect_time": {
+      "type": ["string", "null"],
+      "description": "Local time to collect this source, HH:MM. Defaults to 06:00."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date this entry last changed. Drives Sunday release inclusion."
+    },
+    "last_verified": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Date the entry's claims were last checked against reality."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text caveats."
+    }
+  },
+  "additionalProperties": false
+}
