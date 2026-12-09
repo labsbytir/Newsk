@@ -17,7 +17,10 @@ The newsk.dev website was found in `labsbytir/Newsk` (branch `website`, also in
 
 Each import is a merge commit, so the full history of every project is reachable
 from the monorepo. The pre-merge `sandbox` tip is tagged `pre-monorepo`.
-Source repositories were not deleted or archived.
+Every source branch and tag is also preserved as an `archive/<repo>-<ref>` tag,
+and the GoNewsk v0.1.0 release assets live in the monorepo release
+[`archive/gonewsk-v0.1.0`](https://github.com/labsbytir/Newsk/releases/tag/archive/gonewsk-v0.1.0).
+Source repositories were archived (read-only), not deleted, after this migration.
 
 The `experiments/GoNewsk` submodule (pinned to `04360b9`) was removed only after
 confirming that commit is an ancestor of the imported GoNewsk `sandbox` tip.
