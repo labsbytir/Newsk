@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/labsbytir/GoNewsk/internal/api"
+	"github.com/labsbytir/Newsk/os/internal/api"
 )
 
 func main() {

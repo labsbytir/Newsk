@@ -23,8 +23,8 @@ contents:
     - emdash
     - emdash-harper
     - newsk-full-assets
-    - gonewsk
-    - gonewsk-embed-minilm
+    - newskos
+    - newskos-embed-minilm
 
 accounts:
   groups:
@@ -42,4 +42,4 @@ annotations:
   org.opencontainers.image.title: "Newsk Full"
   org.opencontainers.image.description: "Newsk Full: Openbox desktop + EmDash + Harper + collector. tir labs inc."
   org.opencontainers.image.vendor: "tir labs inc."
-  org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"
+  org.opencontainers.image.url: "https://github.com/labsbytir/Newsk"

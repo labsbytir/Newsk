@@ -1,5 +1,5 @@
 syntax = "proto3";
-package gonewsk.v1;
+package newskos.v1;
 
 service NewsService {
   rpc ListItems(ListItemsRequest) returns (ListItemsResponse);

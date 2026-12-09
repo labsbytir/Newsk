@@ -9,7 +9,7 @@ print_boot() {
 | |\  |  __/\ V  V /\__ \   <
 |_| \_|\___| \_/\_/ |___/_|\_\
 
- (c) 2026 tir labs inc. - MIT - github.com/labsbytir/GoNewsk
+ (c) 2026 tir labs inc. - MIT - github.com/labsbytir/Newsk/os
 LOGO
 }
 print_boot
@@ -43,8 +43,8 @@ export COLLECT_INTERVAL="${COLLECT_INTERVAL:-${SCRAPE_INTERVAL:-1h}}"
 # (SCRAPE_INTERVAL kept as a legacy fallback; set COLLECT_INTERVAL going forward.)
 
 # Optional first-boot embed pack installer.
-if [ "${GO_NEWSK_FIRST_BOOT:-0}" = "1" ] && [ -x /usr/bin/gonewsk-first-boot ]; then
-  /usr/bin/gonewsk-first-boot
+if [ "${NEWSKOS_FIRST_BOOT:-0}" = "1" ] && [ -x /usr/bin/newskos-first-boot ]; then
+  /usr/bin/newskos-first-boot
 fi
 
 # Start Lightpanda with the proxy (if configured).
@@ -62,7 +62,7 @@ for i in $(seq 1 30); do
 done
 
 # Run collector (+ reconciliation + upload if configured).
-/usr/bin/gonewsk
+/usr/bin/newskos
 RC=$?
 kill $LP_PID 2>/dev/null || true
 exit $RC

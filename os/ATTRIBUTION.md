@@ -1,4 +1,4 @@
-# Attribution — Newsk / GoNewsk
+# Attribution — Newsk / NewskOS
 
 Owner: **tir labs inc.**
 Creator & contributor: **github.com/pennytir**

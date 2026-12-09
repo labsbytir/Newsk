@@ -1,5 +1,5 @@
 #!/bin/sh
-# gonewsk-install-embed-minilm - wire up all-MiniLM-L6-v2 + pglite/pgvector
+# newskos-install-embed-minilm - wire up all-MiniLM-L6-v2 + pglite/pgvector
 set -e
 
 # --- low-memory guard ---
@@ -12,7 +12,7 @@ if [ -z "$FORCE_INSTALL" ] && [ -r /proc/meminfo ]; then
     exit 1
   fi
 fi
-MODEL_DIR="/opt/gonewsk/embedding/all-minilm-l6-v2"
+MODEL_DIR="/opt/newskos/embedding/all-minilm-l6-v2"
 
 echo "Model weights: $MODEL_DIR"
 ls -la "$MODEL_DIR" 2>/dev/null || echo "Model weights missing - will download on first run."

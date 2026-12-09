@@ -21,4 +21,4 @@ annotations:
   org.opencontainers.image.title: "Newsk"
   org.opencontainers.image.description: "Newsk OS flavor - Wolfi-based base image by tir labs inc."
   org.opencontainers.image.vendor: "tir labs inc."
-  org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"
+  org.opencontainers.image.url: "https://github.com/labsbytir/Newsk"

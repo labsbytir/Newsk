@@ -188,7 +188,7 @@ func (t *TUI) render() {
 	}
 	var b strings.Builder
 	bar := strings.Repeat("═", w-2)
-	b.WriteString("╔" + padCenter(" GoNewsk ", w-2, "═") + "╗\n")
+	b.WriteString("╔" + padCenter(" NewskOS ", w-2, "═") + "╗\n")
 	s := t.m.Snap()
 	cards := fmt.Sprintf(" ◉ OK: %d │ ◉ Fail: %d │ %.1f/s │ ⚡ Infer: %d calls %d tok │ ⬡ Proxy: %d ",
 		s.PagesOK, s.PagesFail, s.PagesSec, s.InferCalls, s.InferTokens, s.ProxyRequests)

@@ -1,4 +1,4 @@
-"""Embedding service for verified GoNewsk data.
+"""Embedding service for verified NewskOS data.
 
 Reads reconciled JSONL from INPUT_DIR (or R2 via env), embeds the title+text
 with a small sentence-transformers model, and writes JSONL with embeddings to

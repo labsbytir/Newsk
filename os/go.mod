@@ -1,4 +1,4 @@
-module github.com/labsbytir/GoNewsk
+module github.com/labsbytir/Newsk/os
 
 go 1.26.0
 

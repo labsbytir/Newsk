@@ -6,4 +6,4 @@ export PROXY_USERNAME="${PROXY_USERNAME:-USERNAME}"
 export PROXY_PASSWORD="${PROXY_PASSWORD:-PASSWORD}"
 export SOURCES_CSV="${SOURCES_CSV:-sources.csv}"
 export OUTPUT="${OUTPUT:-results.jsonl}"
-./gonewsk
+./newskos

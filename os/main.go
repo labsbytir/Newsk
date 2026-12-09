@@ -11,11 +11,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/labsbytir/GoNewsk/internal/collector"
-	"github.com/labsbytir/GoNewsk/internal/metrics"
-	"github.com/labsbytir/GoNewsk/internal/proxy"
-	"github.com/labsbytir/GoNewsk/internal/reconcile"
-	"github.com/labsbytir/GoNewsk/internal/upload"
+	"github.com/labsbytir/Newsk/os/internal/collector"
+	"github.com/labsbytir/Newsk/os/internal/metrics"
+	"github.com/labsbytir/Newsk/os/internal/proxy"
+	"github.com/labsbytir/Newsk/os/internal/reconcile"
+	"github.com/labsbytir/Newsk/os/internal/upload"
 )
 
 type config struct {
@@ -174,7 +174,7 @@ func collectFile(parent context.Context, cdpURL, sourcesCSV, output string, m *m
 func uploadReconciled(endpoint, apiKey, path string, batchMB int64) error {
 	u := upload.New(endpoint, apiKey)
 	batchID := time.Now().UTC().Format("20060102-150405")
-	chunks, err := upload.Split(path, ".gonewsk-batches", batchMB*1024*1024)
+	chunks, err := upload.Split(path, ".newskos-batches", batchMB*1024*1024)
 	if err != nil {
 		return err
 	}

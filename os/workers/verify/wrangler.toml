@@ -1,18 +1,18 @@
-name = "gonewsk-verify"
+name = "newskos-verify"
 main = "src/index.ts"
 compatibility_date = "2026-11-20"
 
 [[r2_buckets]]
 binding = "DATA_BUCKET"
-bucket_name = "gonewsk-data"
+bucket_name = "newskos-data"
 
 [[queues.producers]]
 binding = "UPLOAD_QUEUE"
-queue = "gonewsk-uploads"
+queue = "newskos-uploads"
 
 [[queues.consumers]]
 binding = "VERIFY_QUEUE"
-queue = "gonewsk-verify"
+queue = "newskos-verify"
 max_batch_size = 10
 max_batch_timeout = 5
 

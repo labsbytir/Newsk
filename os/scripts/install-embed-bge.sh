@@ -1,5 +1,5 @@
 #!/bin/sh
-# gonewsk-install-embed-bge - wire up BAAI/bge-small-en-v1.5 + pglite/pgvector
+# newskos-install-embed-bge - wire up BAAI/bge-small-en-v1.5 + pglite/pgvector
 set -e
 
 # --- low-memory guard ---
@@ -12,7 +12,7 @@ if [ -z "$FORCE_INSTALL" ] && [ -r /proc/meminfo ]; then
     exit 1
   fi
 fi
-MODEL_DIR="/opt/gonewsk/embedding/bge-small-en-v1.5"
+MODEL_DIR="/opt/newskos/embedding/bge-small-en-v1.5"
 
 echo "Model weights: $MODEL_DIR"
 ls -la "$MODEL_DIR" 2>/dev/null || echo "Model weights missing - will download on first run."

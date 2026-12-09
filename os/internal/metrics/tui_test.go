@@ -23,7 +23,7 @@ func TestTUIRender(t *testing.T) {
 	buf := make([]byte, 65536)
 	n, _ := r.Read(buf)
 	out := string(buf[:n])
-	for _, want := range []string{"GoNewsk", "OK:", "example.com", "Filter", "Quit", "◉", "⚠", "✖"} {
+	for _, want := range []string{"NewskOS", "OK:", "example.com", "Filter", "Quit", "◉", "⚠", "✖"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("render missing %q", want)
 		}

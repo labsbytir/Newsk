@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/labsbytir/GoNewsk/internal/proxy"
+	"github.com/labsbytir/Newsk/os/internal/proxy"
 )
 
 func main() {

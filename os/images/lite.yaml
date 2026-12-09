@@ -10,7 +10,7 @@ contents:
     - ca-certificates-bundle
     - nodejs-24
     - npm
-    - gonewsk
+    - newskos
 
 accounts:
   groups:
@@ -28,4 +28,4 @@ annotations:
   org.opencontainers.image.title: "Newsk Lite"
   org.opencontainers.image.description: "Newsk Lite: headless collector, AI packs install on first boot. tir labs inc."
   org.opencontainers.image.vendor: "tir labs inc."
-  org.opencontainers.image.url: "https://github.com/labsbytir/GoNewsk"
+  org.opencontainers.image.url: "https://github.com/labsbytir/Newsk"

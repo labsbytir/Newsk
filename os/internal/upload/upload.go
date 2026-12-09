@@ -40,7 +40,7 @@ func (u *Uploader) Upload(batchID string, chunk Chunk) error {
 	req.Header.Set("x-batch-id", batchID)
 	req.Header.Set("x-chunk-index", fmt.Sprintf("%d", chunk.Index))
 	req.Header.Set("x-chunk-total", fmt.Sprintf("%d", chunk.Total))
-	req.Header.Set("x-source", "gonewsk")
+	req.Header.Set("x-source", "newskos")
 	req.Header.Set("content-type", "application/jsonl")
 
 	resp, err := u.Client.Do(req)

@@ -1,8 +1,8 @@
 package:
-  name: gonewsk
+  name: newskos
   version: 0.1.0
   epoch: 0
-  description: "GoNewsk: headless news collector with reconcile, batch upload, and embedding-ready output"
+  description: "NewskOS: headless news collector with reconcile, batch upload, and embedding-ready output"
   copyright:
     - license: MIT
 
@@ -25,7 +25,7 @@ pipeline:
   - uses: go/build
     with:
       packages: .
-      output: gonewsk
+      output: newskos
       ldflags: "-s -w"
 
   - uses: go/build
@@ -40,8 +40,8 @@ pipeline:
       wget -q https://github.com/lightpanda-io/browser/releases/download/1.0.4/lightpanda-${{build.arch}}-linux -O ${{targets.contextdir}}/usr/bin/lightpanda
       chmod +x ${{targets.contextdir}}/usr/bin/lightpanda
       cp entrypoint.sh ${{targets.contextdir}}/usr/bin/entrypoint.sh
-      cp /home/build/scripts/first-boot.sh ${{targets.contextdir}}/usr/bin/gonewsk-first-boot
-      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh ${{targets.contextdir}}/usr/bin/gonewsk-first-boot
+      cp /home/build/scripts/first-boot.sh ${{targets.contextdir}}/usr/bin/newskos-first-boot
+      chmod +x ${{targets.contextdir}}/usr/bin/entrypoint.sh ${{targets.contextdir}}/usr/bin/newskos-first-boot
       if [ -f resolve-proxy ]; then install -m 0755 resolve-proxy ${{targets.contextdir}}/usr/bin/resolve-proxy; fi
 
   - uses: strip

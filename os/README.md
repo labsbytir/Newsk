@@ -1,4 +1,4 @@
-# GoNewsk
+# NewskOS
 
 ![banner](./assets/banner.png)
 
@@ -28,17 +28,17 @@ Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes 
 ```sh
 # 1. Get the binary (private repo — needs a token)
 TOKEN=$(gh auth token)
-ID=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/labsbytir/GoNewsk/releases/latest \
-  | python3 -c "import json,sys; print([a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='gonewsk-linux-amd64'][0])")
+ID=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/labsbytir/Newsk/releases/latest \
+  | python3 -c "import json,sys; print([a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='newskos-linux-amd64'][0])")
 curl -L -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
-  https://api.github.com/repos/labsbytir/GoNewsk/releases/assets/$ID -o gonewsk
-chmod +x gonewsk
+  https://api.github.com/repos/labsbytir/Newsk/releases/assets/$ID -o newskos
+chmod +x newskos
 
 # 2. Start Lightpanda (advertise-host matters when collector runs in another container)
 lightpanda serve --host 0.0.0.0 --advertise-host 127.0.0.1 --port 9222 &
 
 # 3. Run
-SOURCES_CSV=sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./gonewsk
+SOURCES_CSV=sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./newskos
 # → results.jsonl
 ```
 
@@ -77,11 +77,11 @@ Proxy is applied to Lightpanda via `--http-proxy`. Examples: `examples/collect.s
 
 ## APIs
 
-Run `go run ./cmd/api` (or the `gonewsk` binary with `SERVE=1`) to expose:
+Run `go run ./cmd/api` (or the `newskos` binary with `SERVE=1`) to expose:
 
 - **REST (sparse fieldsets):** `GET /api/items?fields=id,title`
 - **JSON-RPC 2.0:** `POST /rpc` with `{"jsonrpc":"2.0","method":"list","id":1}`
-- **gRPC / ConnectRPC:** see `proto/gonewsk.proto` (compiled Go or Rust binary, <15MB)
+- **gRPC / ConnectRPC:** see `proto/newskos.proto` (compiled Go or Rust binary, <15MB)
 - **tRPC:** see `api/trpc.example.ts` (requires a JS runtime in the image)
 
 ## Flavors (two — same Newsk core)
@@ -98,7 +98,7 @@ See [docs/dockerman.md](docs/dockerman.md) and https://dockerman.app/en/docs.
 ## Embedding packs (first boot)
 
 Four containers in total — one base plus three optional embedding packs.
-On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
+On first boot, run `newskos-first-boot` (set `NEWSKOS_FIRST_BOOT=1`) to choose:
 
 | Pack | Model | Vector DB |
 |---|---|---|
@@ -108,7 +108,7 @@ On first boot, run `gonewsk-first-boot` (set `GO_NEWSK_FIRST_BOOT=1`) to choose:
 | `snowflake` | Snowflake/snowflake-arctic-embed-m-v2.0 (quantized ONNX, ~300MB) | pglite + pgvector |
 
 ```sh
-GO_NEWSK_FIRST_BOOT=1 podman run --rm newsk:latest
+NEWSKOS_FIRST_BOOT=1 podman run --rm newsk:latest
 # pick 1-4 at the prompt
 ```
 
@@ -118,8 +118,8 @@ and downloads the model weights. pgvector is enabled via `CREATE EXTENSION IF NO
 
 ```sh
 # Install a pack manually after boot:
-apk add --no-cache gonewsk-embed-minilm
-gonewsk-install-embed-minilm
+apk add --no-cache newskos-embed-minilm
+newskos-install-embed-minilm
 ```
 
 ## Platform (Cloudflare Workers)
@@ -136,9 +136,9 @@ The container reconciles (dedup, normalize) before uploading, splits the output 
 
 ```sh
 LOOP=1 COLLECT_INTERVAL=30m \
-  UPLOAD_URL=https://gonewsk-upload.example.com \
+  UPLOAD_URL=https://newskos-upload.example.com \
   API_KEY=gk_... \
-  ./gonewsk
+  ./newskos
 ```
 
 ## Collect on a remote machine (base image, no embedding)
@@ -146,16 +146,16 @@ LOOP=1 COLLECT_INTERVAL=30m \
 The base image excludes all embedding packs. On any Linux host with podman:
 
 ```sh
-git clone https://github.com/labsbytir/GoNewsk.git && cd GoNewsk
+git clone https://github.com/labsbytir/Newsk.git && cd NewskOS
 # build tools: podman, melange, apko (see scripts/build-image.sh)
 ./scripts/build-image.sh            # builds Newsk base image (no embedding models)
-podman load -i gonewsk.tar
-podman run -d --name gonewsk \
+podman load -i newskos.tar
+podman run -d --name newskos \
   -v "$PWD:/data" \
   -e SOURCES_CSV=/data/sources.csv \
   -e OUTPUT=/data/results.jsonl \
   -e RECONCILED=/data/reconciled.jsonl \
-  gonewsk:latest
+  newskos:latest
 ```
 
 Or pull the prebuilt tar from the GitHub release and `podman load` it — no build needed.
@@ -174,13 +174,13 @@ PUSH=1 TAG=ghcr.io/labsbytir/newsk:v0.1.1 ./scripts/build-image.sh
 
 ```sh
 # Go binary
-go build -o gonewsk .
+go build -o newskos .
 
 # Wolfi image
 melange build melange.yaml --arch x86_64,aarch64 --signing-key melange.rsa
-apko build apko.yaml gonewsk:latest gonewsk.tar \
+apko build apko.yaml newskos:latest newskos.tar \
   --repository-append packages --keyring-append melange.rsa.pub --arch x86_64,aarch64
-podman load -i gonewsk.tar
+podman load -i newskos.tar
 ```
 
 Lightpanda is built from source in CI (`.github/workflows/build-lightpanda.yml`); the

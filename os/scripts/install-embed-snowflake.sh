@@ -1,5 +1,5 @@
 #!/bin/sh
-# gonewsk-install-embed-snowflake - wire up Snowflake/snowflake-arctic-embed-m-v2.0 + pglite/pgvector
+# newskos-install-embed-snowflake - wire up Snowflake/snowflake-arctic-embed-m-v2.0 + pglite/pgvector
 set -e
 
 # --- low-memory guard ---
@@ -12,7 +12,7 @@ if [ -z "$FORCE_INSTALL" ] && [ -r /proc/meminfo ]; then
     exit 1
   fi
 fi
-MODEL_DIR="/opt/gonewsk/embedding/snowflake-arctic-embed-m-v2.0"
+MODEL_DIR="/opt/newskos/embedding/snowflake-arctic-embed-m-v2.0"
 
 echo "Model weights: $MODEL_DIR"
 ls -la "$MODEL_DIR" 2>/dev/null || echo "Model weights missing - will download on first run."

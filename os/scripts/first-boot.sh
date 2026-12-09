@@ -1,12 +1,12 @@
 #!/bin/sh
-# gonewsk-first-boot - offered on first container boot.
+# newskos-first-boot - offered on first container boot.
 # User picks which embedding package to install on top of the base image.
 # Base (no embedding) is always available; the three embedding packs add
 # a sentence-transformers model + pglite + pgvector.
 
 set -e
 
-echo "GoNewsk first boot - choose an embedding pack:"
+echo "NewskOS first boot - choose an embedding pack:"
 echo "  1) none    - base collector only (no embedding)"
 echo "  2) minilm  - all-MiniLM-L6-v2 + pglite + pgvector"
 echo "  3) bge     - BAAI/bge-small-en-v1.5 + pglite + pgvector"
@@ -20,18 +20,18 @@ case "$choice" in
     ;;
   2|minilm)
     echo "Installing all-MiniLM-L6-v2 embedding pack..."
-    apk add --no-cache gonewsk-embed-minilm
-    gonewsk-install-embed-minilm
+    apk add --no-cache newskos-embed-minilm
+    newskos-install-embed-minilm
     ;;
   3|bge)
     echo "Installing BAAI/bge-small-en-v1.5 embedding pack..."
-    apk add --no-cache gonewsk-embed-bge
-    gonewsk-install-embed-bge
+    apk add --no-cache newskos-embed-bge
+    newskos-install-embed-bge
     ;;
   4|snowflake)
     echo "Installing Snowflake/snowflake-arctic-embed-m-v2.0 embedding pack..."
-    apk add --no-cache gonewsk-embed-snowflake
-    gonewsk-install-embed-snowflake
+    apk add --no-cache newskos-embed-snowflake
+    newskos-install-embed-snowflake
     ;;
   *)
     echo "Invalid choice. Base collector only."

@@ -1,4 +1,4 @@
-name = "gonewsk-upload"
+name = "newskos-upload"
 main = "src/index.ts"
 compatibility_date = "2026-11-20"
 
@@ -8,7 +8,7 @@ id = "121952d50f354c8e9df8a1fb45c855b2"
 
 [[r2_buckets]]
 binding = "DATA_BUCKET"
-bucket_name = "gonewsk-data"
+bucket_name = "newskos-data"
 
 [observability]
 enabled = true
