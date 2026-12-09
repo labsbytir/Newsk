@@ -36,13 +36,13 @@ function req(url, headers = {}) {
 
 (async () => {
   if (existsSync(dest)) return;
-  const api = await req(`https://api.github.com/repos/${REPO}/releases/tags/v${VERSION}`);
+  const api = await req(`https://api.github.com/repos/${REPO}/releases/tags/newskos-v${VERSION}`);
   let body = '';
   for await (const c of api) body += c;
   const rel = JSON.parse(body);
   const a = rel.assets.find((x) => x.name === asset);
   if (!a) {
-    console.error(`newskos: no ${asset} in release v${VERSION}`);
+    console.error(`newskos: no ${asset} in release newskos-v${VERSION}`);
     process.exit(1);
   }
   const dl = await req(`https://api.github.com/repos/${REPO}/releases/assets/${a.id}`, { Accept: 'application/octet-stream' });

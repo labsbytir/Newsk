@@ -42,8 +42,9 @@ Built for: [tirPLM](https://github.com/labsbytir) — minifying large processes 
 
 ```sh
 # 1. Get the binary (private repo — needs a token)
+TAG=newskos-v0.1.1   # latest NewskOS release tag
 TOKEN=$(gh auth token)
-ID=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/labsbytir/Newsk/releases/latest \
+ID=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/labsbytir/Newsk/releases/tags/$TAG \
   | python3 -c "import json,sys; print([a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='newskos-linux-amd64'][0])")
 curl -L -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
   https://api.github.com/repos/labsbytir/Newsk/releases/assets/$ID -o newskos
@@ -52,8 +53,8 @@ chmod +x newskos
 # 2. Start Lightpanda (advertise-host matters when collector runs in another container)
 lightpanda serve --host 0.0.0.0 --advertise-host 127.0.0.1 --port 9222 &
 
-# 3. Run
-SOURCES_CSV=sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./newskos
+# 3. Run (source catalog lives in ../data/)
+SOURCES_CSV=../data/sources.csv LIGHTPANDA_CDP=ws://127.0.0.1:9222/ ./newskos
 # → results.jsonl
 ```
 
