@@ -1,24 +1,29 @@
-name: Release
+name: NewskOS release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["newskos-v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version tag (e.g. v0.1.0)"
+        description: "Version tag (e.g. newskos-v0.1.0)"
         required: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-22.04
-    permissions:
-      contents: write
+    defaults:
+      run:
+        working-directory: os
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
+          go-version: "1.26"
+          cache-dependency-path: os/go.sum
       - name: Build binary
         run: |
           VERSION=${{ github.event.inputs.version || github.ref_name }}
@@ -29,19 +34,23 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.version || github.ref_name }}
           files: |
-            newskos-linux-amd64
-            newskos-linux-amd64.tar.gz
+            os/newskos-linux-amd64
+            os/newskos-linux-amd64.tar.gz
           generate_release_notes: true
           body: |
             ## Install binary (repo is private: pass a token, e.g. `gh auth token`)
-            curl -L -H "Authorization: Bearer $(gh auth token)" https://github.com/labsbytir/Newsk/releases/latest/download/newskos-linux-amd64 -o newskos
+            ```
+            TAG=${{ github.event.inputs.version || github.ref_name }}
+            curl -L -H "Authorization: Bearer $(gh auth token)" \
+              https://github.com/labsbytir/Newsk/releases/download/$TAG/newskos-linux-amd64 -o newskos
             chmod +x newskos
+            ```
 
             ## Wolfi image
             Built locally with melange+apko (CI runners can't run melange builds);
-            attached manually as newskos-image.tar. See README for the build commands.
+            attached manually as newskos-image.tar. See os/README.md for the build commands.
 
             ## Packages in this release
-            - Lightpanda: see pinned version in melange.yaml
+            - Lightpanda: see pinned version in os/melange.yaml
             - wolfi-base, ca-certificates-bundle (Wolfi)
             - Commit: ${{ github.sha }}

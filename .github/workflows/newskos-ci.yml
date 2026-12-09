@@ -1,0 +1,33 @@
+name: NewskOS CI
+
+on:
+  push:
+    paths:
+      - "os/**"
+      - ".github/workflows/newskos-ci.yml"
+  pull_request:
+    paths:
+      - "os/**"
+      - ".github/workflows/newskos-ci.yml"
+
+defaults:
+  run:
+    working-directory: os
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+          cache-dependency-path: os/go.sum
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./...
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('*.yaml')+glob.glob('images/*.yaml')+glob.glob('../.github/workflows/*.yml')]; print('YAML OK')"

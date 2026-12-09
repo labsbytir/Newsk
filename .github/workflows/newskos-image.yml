@@ -1,4 +1,4 @@
-name: Build Wolfi image (self-hosted)
+name: NewskOS image (self-hosted)
 
 on:
   workflow_dispatch:
@@ -13,15 +13,18 @@ on:
 jobs:
   image:
     runs-on: [self-hosted, linux]
+    defaults:
+      run:
+        working-directory: os
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build image
         run: ./scripts/build-image.sh
         env:
           TAG: ${{ inputs.tag }}
       - name: Upload image tar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: newsk-image
-          path: newsk.tar
+          name: newskos-image
+          path: os/newsk.tar
           retention-days: 7

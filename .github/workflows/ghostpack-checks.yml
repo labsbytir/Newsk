@@ -1,10 +1,21 @@
-name: Checks
+name: Ghostpack checks
+
 on:
   push:
+    paths:
+      - "ghostpack/**"
+      - ".github/workflows/ghostpack-checks.yml"
   pull_request:
+    paths:
+      - "ghostpack/**"
+      - ".github/workflows/ghostpack-checks.yml"
+
 jobs:
   python:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ghostpack
     strategy:
       matrix:
         module: [media, live, bot, keypoints]

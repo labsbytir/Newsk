@@ -41,13 +41,13 @@ jobs:
       - name: Build base image tar
         run: |
           TAG="${{ inputs.tag || 'latest' }}"
-          apko build os/base.yaml "ghcr.io/labsbytir/newsk:${TAG}" newsk-base.tar \
+          apko build os/images/base.yaml "ghcr.io/labsbytir/newsk:${TAG}" newsk-base.tar \
             --arch x86_64,aarch64
 
       - name: Publish to GHCR
         run: |
           TAG="${{ inputs.tag || 'latest' }}"
-          apko publish os/base.yaml "ghcr.io/labsbytir/newsk:${TAG}" \
+          apko publish os/images/base.yaml "ghcr.io/labsbytir/newsk:${TAG}" \
             --arch x86_64,aarch64
 
       - name: Upload image tar

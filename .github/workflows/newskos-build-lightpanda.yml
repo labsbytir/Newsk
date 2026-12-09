@@ -1,4 +1,4 @@
-name: Build Lightpanda from source
+name: Build Lightpanda from source (NewskOS dependency)
 
 on:
   workflow_dispatch:

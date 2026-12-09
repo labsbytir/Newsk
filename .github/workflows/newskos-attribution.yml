@@ -1,4 +1,4 @@
-name: Attribution sync
+name: NewskOS attribution sync
 
 on:
   schedule:
@@ -8,6 +8,9 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: os
     steps:
       - uses: actions/checkout@v4
       - name: Fetch Lightpanda license
@@ -18,6 +21,7 @@ jobs:
           echo "## Lightpanda" >> ATTRIBUTION.md
           echo "Source: https://github.com/lightpanda-io/browser" >> ATTRIBUTION.md
           cat ATTRIBUTION_LIGHTPANDA.md >> ATTRIBUTION.md
+          rm ATTRIBUTION_LIGHTPANDA.md
       - name: Commit
         run: |
           git config user.name "github-actions"

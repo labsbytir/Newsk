@@ -2,15 +2,17 @@
 # Copyright:	2021, The Geany contributors
 # License:		GNU GPL v2 or later
 
-name: CI Build
+name: EmDash CI Build
 
 on:
   push:
-    branches:
-      - master
+    paths:
+      - "emdash/**"
+      - ".github/workflows/emdash-build.yml"
   pull_request:
-    branches:
-      - master
+    paths:
+      - "emdash/**"
+      - ".github/workflows/emdash-build.yml"
   workflow_dispatch:
 
 # cancel already running builds of the same branch or pull request
@@ -20,7 +22,7 @@ concurrency:
 
 env:
   CFLAGS: -g -O2 -Werror=pointer-arith -Werror=implicit-function-declaration
-  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_DIR: ${{ github.workspace }}/emdash/.ccache
   CCACHE_COMPRESS: true
   CCACHE_MAXSIZE: 1G
   PYTHON: python3
@@ -31,6 +33,9 @@ jobs:
   linux:
     name: Linux Build (BINRELOC=${{ matrix.binreloc }})
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: emdash
 
     strategy:
       fail-fast: false
@@ -114,6 +119,9 @@ jobs:
   linux-meson:
     name: Linux Meson Build
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: emdash
 
     strategy:
       fail-fast: false
@@ -179,6 +187,9 @@ jobs:
   mingw64:
     name: Mingw-w64 Build (Windows)
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: emdash
 
     env:
       INFRASTRUCTURE_PATH:      ${{ github.workspace }}/.infrastructure
@@ -246,7 +257,7 @@ jobs:
         if: steps.geany_cache.outputs.cache-hit != 'true'
         working-directory: ${{ env.BUILDER_PATH }}
         run: |
-            bash start_build.sh --log-to-stdout --mingw64 --geany --geany-source "${{ github.workspace }}"
+            bash start_build.sh --log-to-stdout --mingw64 --geany --geany-source "${{ github.workspace }}/emdash"
 
       - name: Archive Geany Installer
         uses: actions/upload-artifact@v7

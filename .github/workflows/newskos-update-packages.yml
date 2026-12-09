@@ -1,4 +1,4 @@
-name: Check package updates
+name: Check NewskOS package updates
 
 on:
   schedule:
@@ -8,6 +8,9 @@ on:
 jobs:
   check:
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: os
     steps:
       - uses: actions/checkout@v4
       - name: Compare pinned vs upstream versions
@@ -28,7 +31,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `chore: Lightpanda ${process.env.LATEST} available (pinned ${process.env.PINNED})`,
-              body: `Update the pinned URL in melange.yaml and rebuild.`,
+              body: `Update the pinned URL in os/melange.yaml and rebuild.`,
               labels: ['dependencies']
             })
         env:
